@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+
+{% block admintools %}
+{% endblock %}
+
+{% block title %}
+Apology
+{% endblock %}
+
+{% block main %}
+<img alt="{{ top }}" class="border"
+    src="http://memegen.link/custom/{{ top | urlencode }}/{{ bottom | urlencode }}.jpg?alt=https://i.imgur.com/fAw1he6.jpg"
+    title="{{ top }}">
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block script %}
+<script src="../static/disable.js"></script>
+{% endblock %}
+
+{% block title %}
+Update Attendance
+{% endblock %}
+
+{% block main %}
+<h1>Upload attendance <span class="warning">.csv</span> file</h1>
+<br>
+<form action="/upload" method="POST" enctype="multipart/form-data" name="form1">
+    <input class="form-control" type="text" placeholder="Course Code" name="code">
+    <br><br>
+    <input type="file" accept=".csv" name="file">
+    <input class="btn btn-success" type="submit" value=Upload id="uploadbtn" disabled>
+</form>
+
+{% endblock %}

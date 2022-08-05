@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+
+{% block admintools %}
+{% endblock %}
+
+{% block title %}
+Register
+{% endblock %}
+
+{% block main %}
+<form action="/register" method="POST">
+    <span class="warning">*Strictly adhere to format of matric number!</span>
+    <div class="form-group">
+        <input autocomplete="off" name="matric" placeholder="Mat No: XX/ENGXX/XXX" type="text">
+    </div>
+    <span class="warning">*Enter valid Gmail address</span>
+    <div class="form-group">
+        <input autocomplete="off" name="email" placeholder="E-Mail" type="email">
+    </div>
+    <div class="form-group">
+        <label for="level">Select Level:</label>
+        <select name="level" id="level">
+            <option value="100">100</option>
+            <option value="200">200</option>
+            <option value="300">300</option>
+            <option value="400">400</option>
+            <option value="500">500</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="dept">Select Department:</label>
+        <button class="btn btn-success" type="button">
+            <select name="dept" id="dept">
+                <option value="Aeronautical">Aeronautical</option>
+                <option value="Biomedical">Biomedical</option>
+                <option value="Civil">Civil</option>
+                <option value="Chemical">Chemical</option>
+                <option value="Computer">Computer</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Mechatronics">Mechatronics</option>
+                <option value="Petroleum">Petroleum</option>
+            </select>
+        </button>
+    </div>
+    <br>
+    <button class="btn btn-success" type="submit">Register</button>
+</form>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Courses
+{% endblock %}
+
+{% block main %}
+
+<h1>{{ message }}</h1>
+<br>
+<table class="table table-striped" id="attendance">
+    <thead>
+        <tr>
+            <th>Course</th>
+            <th>Code</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row["course"] }}</td>
+            <td>{{ row["code"] }}</td>
+            {% if row["state"] == 0 %}
+            <td>
+                <form action="/changestate/{{row['teacher_id']}}/{{row['course_id']}}/{{row['state']}}" method="post">
+                    <button class="btn btn-success" type="submit">Start Attendance</button>
+                </form>
+            </td>
+            {% else %}
+            <td>
+                <form action="/changestate/{{row['teacher_id']}}/{{row['course_id']}}/{{row['state']}}" method="post">
+                    <button class="btn btn-warning" type="submit">Stop Attendance</button>
+                </form>
+            </td>
+            {% endif %}
+
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>
+    {% if length > 0 %}
+    <a href="/courses/remove">Remove</a>
+    or
+    {% endif %}
+    <a href="/courses/add">Add</a> a course
+</p>
+
+{% endblock %}

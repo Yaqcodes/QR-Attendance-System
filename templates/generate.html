@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Generate QR
+{% endblock %}
+
+
+{% block main %}
+<form action="/generate" method="post">
+    <div class="form-group locationbody" id="locationbody">
+        <label>Your Location: </label>
+        <input class="form-control" id="location" name="location" placeholder="coordinates" type="text" readonly>
+        <br>
+        <p class="warning" id="accuracy"></p>
+        <p class="warning">*Note that High accuracy (less than 20m) is required*</p>
+    </div>
+    <div class="form-group">
+        <input class="form-control" name="code" placeholder="Course Code" type="text">
+    </div>
+    <div class="form-group">
+        <input class="form-control" name="class" placeholder="Class number" type="number" min="1">
+    </div>
+    <div class="form-group">
+        <select name="venue" id="venue" onchange="showHideLocation()">
+            <option value="0">Select Venue</option>
+            <option value="1000">My location</option>
+            {% for row in venues %}
+            <option value="{{ row['venue_id'] }}">{{ row['name'] }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn-success" type="submit">Generate QR</button>
+</form>
+
+
+<script>
+    document.getElementById('locationbody').style.visibility = 'hidden';
+    function showHideLocation() {
+        const locationbody = document.getElementById('locationbody')
+        const dropdown = document.getElementById('venue')
+        if (dropdown.value != '1000') {
+            locationbody.style.visibility = 'hidden';
+        }
+        else {
+            locationbody.style.visibility = 'visible';
+        }
+    }
+</script>
+<script src="{{ url_for('static', filename='geolocation.js') }}"></script>
+{% endblock %}

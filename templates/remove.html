@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Remove Course
+{% endblock %}
+
+{% block main %}
+<form action="/courses/remove" method="post">
+    <label for="courses">Enter a course to remove:</label>
+    <span class="warning">*Course Code format: "ENG ###"</span>
+    <div class="form-group">
+        <input class="form-control" name="code" placeholder="Course Code" type="text">
+    </div>
+    <button class="btn btn-success" type="submit">Remove Course</button>
+</form>
+
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+
+{% block title %}
+QR Code
+{% endblock %}
+
+{% block main %}
+<h1>Click to download...</h1>
+<a href="{{ path }}" download>
+    <img src="{{ path }}" alt="Generated QR Code">
+</a>
+<br>
+<h3>Visit: <a href="{{ url_for('mark',course_id = course_id, matric = matric, teacher_id = teacher_id) }}">here</a> to mark attendance</h3>
+
+{% endblock %}

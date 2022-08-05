@@ -1,0 +1,109 @@
+.navimg
+{
+    width: 100%;
+    height: 200px;
+    margin: 0px;
+    padding: 0px;
+    background-image: url("COE3.jpg");
+    background-size: cover;
+}
+
+nav
+{
+    background-color: rgba(25, 189, 25, 0.356);
+	box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+nav .navbar-brand
+{
+    /* size for brand */
+    font-size: xx-large;
+    font-weight: bold;
+}
+
+main .form-control
+{
+    /* center form controls */
+    display: inline-block;
+
+    /* override Bootstrap's 100% width for form controls */
+    width: auto;
+}
+
+main
+{
+    /* scroll horizontally as needed */
+    overflow-x: auto;
+
+    /* center contents */
+    text-align: center;
+}
+
+main img
+{
+    /* constrain images on small screens */
+    max-width: 100%;
+}
+
+.data
+{
+     font-weight: bolder;
+}
+
+.warning
+{
+    color: red;
+}
+
+.success
+{
+    color: green;
+}
+
+main table
+{
+    /* left-align contents */
+    text-align: left;
+}
+
+main tfoot
+{
+    /* boldface tables' footers */
+    font-weight: bold;
+}
+
+.desc
+{
+    color: grey;
+}
+
+.admintitle
+{
+    color: black;
+}
+
+.admintable
+{
+    border: 1px solid gray;
+    border-collapse: separate;
+    border-radius:6px;
+    -moz-border-radius:6px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.admintd
+{
+    padding: 30px;
+    border-top: 1px solid grey;
+}
+
+.toptd
+{
+    border-top: none;
+}
+
+
+
+

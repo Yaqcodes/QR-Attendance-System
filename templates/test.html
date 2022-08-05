@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+
+{% block title %}
+TEST
+{% endblock %}
+
+{% block main %}
+
+<script src="{{ url_for('static', filename='geolocation.js') }}">
+    getLocation();
+    var movies = {
+    'title': movie_title,
+    'release_date': movie_release_date
+    }
+
+    $.ajax({
+    url: Flask.url_for('test_function'),
+    type: 'POST',
+    data: JSON.stringify(movies),   // converts js value to JSON string
+    })
+    .done(function(result){     // on success get the return object from server
+        console.log(result)     // do whatever with it. In this case see it in console
+    })
+</script>
+
+<form action="/test" method="post">
+    <div class="form-group">
+        <input class="form-control" name="code" placeholder="Test Code" type="">
+    </div>
+    <button class="btn btn-success" type="submit">Do Test</button>
+</form>
+
+{% endblock %}

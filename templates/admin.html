@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Admin
+{% endblock %}
+
+{% block main %}
+
+<table class="admintable">
+    <tr>
+        <td class="admintd toptd">
+            <a href="/admin/staffregister">
+                <h2 class="admintitle">
+                    Register Staff
+                </h2>
+            </a>
+            <p class="desc">Register a member of staff</p>
+        </td>
+    </tr>
+    <tr>
+        <td class="admintd">
+            <a href="/admin/newstudent" class="admintitle">
+                <h2>
+                    Add new students
+                </h2>
+            </a>
+            <p class="desc">Directly enter a new student into the database</p>
+        </td>
+    </tr>
+    <tr>
+        <td class="admintd">
+            <a href="/admin/insert" class="admintitle">
+                <h2>
+                    Insert Students
+                </h2>
+            </a>
+            <p class="desc">Enter a batch of students into the databse by uploading a student data .csv file</p>
+        </td>
+    </tr>
+    <tr>
+        <td class="admintd">
+            <a href="/admin/newcourse" class="admintitle">
+                <h2>
+                    Upload Course
+                </h2>
+            </a>
+            <p class="desc">Enter a new course into the database.</p>
+        </td>
+    </tr>
+</table>
+
+
+{% endblock %}

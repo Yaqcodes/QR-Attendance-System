@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Mark Attendance
+{% endblock %}
+
+{% block admintools %}
+{% endblock %}
+
+{% block main %}
+
+{% if matric == "0" %}
+<h1>Welcome back to <b>{{code}}: {{course_name}}</b> 👨🏾‍🏫</h1>
+<br>
+<form action="/mark/{{cid}}/{{matric}}/{{tid}}" method="post">
+    <div class="form-group">
+        <input autofocus="" class="form-control" name="matric" placeholder="Matric No." type="text">
+    </div>
+    <button class="btn btn-success" type="submit">Mark Attendance</button>
+    <br>
+    <div class="form-group locationbody" id="locationbody">
+        <label>Your Location: </label>
+        <input class="form-control" id="location" name="location" placeholder="coordinates" type="text" readonly>
+        <br>
+        <p class="warning" id="accuracy"></p>
+        <p class="warning">*Note that High accuracy (less than 20m) is required*</p>
+    </div>
+</form>
+
+{% else %}
+<h1>Hello, {{name}} 👋</h1>
+<p>What class are you marking attendance for? 📚</p>
+<br><br>
+
+<form action="/mark/{{cid}}/{{matric}}/{{tid}}" method="post">
+    <div class="form-group">
+        <input autofocus="" class="form-control" name="code" placeholder="Course Code" type="text">
+    </div>
+    <button class="btn btn-success" type="submit">Mark Attendance</button>
+</form>
+{% endif %}
+
+
+
+<script src="{{ url_for('static', filename='geolocation.js') }}"></script>
+
+
+{% endblock %}</body></html>

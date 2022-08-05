@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block title %}
+View Course Attendance
+{% endblock %}
+
+{% block main %}
+<form action="/display" method="post">
+    <div class="form-group">
+        <input class="form-control" name="code" placeholder="Course Code" type="text">
+    </div>
+    <div>
+        <input class="form-control" name="matric" placeholder="Matric Number (optional)" type="text" autocomplete="off">
+    </div><br>
+    <div>
+        <button class="btn btn-success" type="submit">Display attendance</button>
+    </div>
+</form>
+{% endblock %}

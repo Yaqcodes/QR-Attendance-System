@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% block script %}
+<script src="../static/download.js"></script>
+{% endblock %}
+
+{% block title %}
+{{ code }} Attendance
+{% endblock %}
+
+{% block main %}
+
+<h1>{{ message }}</h1>
+<br>
+
+{% if attended == 1 %}
+<table class="table table-striped" id="Course_Attendance">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Matric Number</th>
+            <th>Department</th>
+            {% if type == 1 %}
+            <th>Classes Attended</th>
+            <th>Course</th>
+            <th>Time</th>
+            {% else %}
+            <th>Classes Attended</th>
+            <th>Time</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% if type == 2 %}
+        {% for student in subdata %}
+        <tr>
+            {% for element in subdata[student]["data"] %}
+            <td>{{ subdata[student]["data"][element] }}</td>
+            {% endfor %}
+
+            {% for course in subdata[student]["courses"] %}
+            <td>{{ course }}</td>
+            {% endfor %}
+
+        </tr>
+        {% endfor %}
+
+        {% else %}
+        {% for student in subdata %}
+        {% for course in subdata[student]["courses"] %}
+        <tr>
+            {% for element in subdata[student]["data"] %}
+            <td>{{ subdata[student]["data"][element] }}</td>
+            {% endfor %}
+
+            {% if type == 2 %}
+            <td>{{ course }}</td>
+
+            {% else %}
+            {% for item in subdata[student]["courses"][course] %}
+            <td>{{ item }}</td>
+            {% endfor %}
+            {% endif %}
+
+        </tr>
+        {% endfor %}
+        {% endfor %}
+        {% endif %}
+    </tbody>
+</table>
+
+<iframe id="txtArea1" style="display:none"></iframe>
+<button class="btn btn-success" onclick="download_table_as_csv('Course_Attendance');"> DOWNLOAD </button>
+
+{% endif %}
+
+{% endblock %}

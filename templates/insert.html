@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block script %}
+<script src="../static/disable.js"></script>
+{% endblock %}
+
+{% block title %}
+Insert Students
+{% endblock %}
+
+{% block main %}
+<h1>Insert students into database <span class="warning">.csv</span> file</h1>
+<span class="warning">*Ensure the file has headers titled "Name", "Matric" and "Email"</span>
+<br>
+<form action="/admin/insert" method="POST" enctype="multipart/form-data" name="form1">
+    <br><br>
+    <input type="file" accept=".csv" name="file">
+    <input class="btn btn-success" type="submit" value=Upload id="uploadbtn" disabled>
+</form>
+
+{% endblock %}

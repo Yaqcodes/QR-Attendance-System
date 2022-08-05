@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Marked Attendance
+{% endblock %}
+
+{% block admintools %}
+{% endblock %}
+
+{% block main %}
+
+{% if state == 1 %}
+<h1>Good job attending <b>{{course}}</b>, {{name}}! ✅</h1>
+<span class="warning"><p>{{message}}</p></span>
+
+{% else %}
+<h1> {{ message }} </h1>
+{% endif %}
+
+<br>
+<h6>Check out your attendance <a href="/display">here</a></h6>
+
+
+
+
+{% endblock %}</body></html>

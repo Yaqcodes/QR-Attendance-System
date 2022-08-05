@@ -1,0 +1,1 @@
+QR Codes generated on the website are stored here

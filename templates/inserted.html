@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Inserted
+{% endblock %}
+
+{% block main %}
+<h2>
+    TOTAL NUMBER OF STUDENTS: {{ student_count }}<br>
+    NUMBER OF DUPLICATES FOUND: <span class="warning">{{ duplicate_count }}</span><br>
+    NUMBER OF STUDENTS ADDED TO DATABASE: <span class="success">{{ added_count }}</span><br>
+</h2>
+
+<br><br>
+{% if duplicates == 1 %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Matric Number</th>
+        </tr>
+    </thead>
+
+
+    <tbody>
+        {% for matric in matrics %}
+        <tr>
+            <td>{{ matric[1] }}</td>
+            <td>{{ matric[0] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+
+{% block script %}
+<script src="../static/download.js"></script>
+{% endblock %}
+
+{% block admintools %}
+{% endblock %}
+
+{% block title %}
+Attended
+{% endblock %}
+
+{% block main %}
+
+<h1>{{ first }}, {{ message }}</h1>
+<br>
+
+{% if attended == 1 %}
+<table class="table table-striped" id="Student_attendance">
+    <thead>
+        <tr>
+            <th>Course</th>
+            <th>Code</th>
+            <th>Classes Attended</th>
+            <th>Times</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in times %}
+        <tr>
+            {% for element in times[row] %}
+            <td>{{ element }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+        <tr>
+            <td colspan="4"> </td>
+        </tr>
+        <tr>
+            <td colspan="20">Attendance Sheet for <span class="data">{{ data["name"] }}</span>, Matric Number
+                <span class="data">{{ data["matric"] }}</span> of <span class="data">{{ data["department"]}}
+                    Engineering</span></td>
+        </tr>
+    </tbody>
+</table>
+
+<iframe id="txtArea1" style="display:none"></iframe>
+<a href="/attendedtime"><button class="btn btn-primary">ATTENDANCE BY TIME</button></a>
+<button class="btn btn-success" onclick="download_table_as_csv('Student_attendance');"> DOWNLOAD </button>
+
+{% endif %}
+
+{% endblock %}

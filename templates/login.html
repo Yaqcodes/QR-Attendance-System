@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Log In
+{% endblock %}
+
+{% block admintools %}
+{% endblock %}
+
+{% block navimg %}
+<div class="navimg">
+</div>
+{% endblock %}
+
+{% block main %}
+<form action="/login" method="post">
+    <div class="form-group">
+        <input autofocus class="form-control" name="matric" placeholder="Matric Number" type="text">
+    </div>
+    <div class="form-group">
+        <input class="form-control" name="password" placeholder="Password" type="password">
+    </div>
+    <button class="btn btn-success" type="submit">Log In</button>
+</form>
+
+<span class="small text-center text-muted">
+    <br>
+    Are you a teacher? Login <a href="/stafflogin">here</a>
+</span>
+
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Upload Course
+{% endblock %}
+
+{% block main %}
+<form action="/admin/newcourse" method="post">
+    <div class="form-group">
+        <input class="form-control" name="name" placeholder="Course Title" type="">
+    </div>
+    <span class="warning">*Course Code format: "ENG ###"</span>
+    <div class="form-group">
+        <input class="form-control" name="code" placeholder="Course Code" type="">
+    </div>
+    <button class="btn btn-success" type="submit">Add Course</button>
+</form>
+
+{% endblock %}
