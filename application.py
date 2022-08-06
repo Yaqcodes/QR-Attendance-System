@@ -22,9 +22,16 @@ import qrcode
 # For reading uploaded csv files
 import csv
 
-import random
+import random2 as random
 import string
 import socket
+
+"""     TO-DO
+- Instructor notification from students
+- Student attendance mark request capability (in the event where they’re not able to sign)
+"""
+
+
 # Configure application
 app = Flask(__name__)
 
@@ -181,13 +188,6 @@ def password():
                 return redirect("/")
 
 
-""" TO-DO
-- send_reset_mail
-- reset_request
-- reset_token
-"""
-
-
 @app.route("/passwordreset", methods=['GET', 'POST'])
 def reset_password():
     if request.method == 'GET':
@@ -224,6 +224,8 @@ def reset_password():
             db.execute(f"""UPDATE {user_type} 
                             SET hash = '{new_hash}'
                             WHERE hash = :hash """, hash=old_hash)
+
+            flash('Password changed successfully', 'primary')
             return render_template("login.html")
         else:
             flash("Access denied!", "error")
@@ -318,8 +320,7 @@ def reset_request():
     else:
         send_reset_email(request.form.get('email'))
         print('HERE')
-        # this flash is not working
-        flash('An email has been sent with instructions to reset your password.', 'info')
+        flash('An email has been sent with instructions to reset your password.', 'primary')
         return render_template('login.html')
 
 
