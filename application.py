@@ -5,13 +5,13 @@ from cs50 import SQL
 import json
 from flask import Flask, flash, jsonify, redirect, render_template, request, session, url_for, make_response
 from flask_bcrypt import Bcrypt
-from flask_mail import Mail
+from flask_mail import Mail, Message
 from flask_session import Session
 from tempfile import mkdtemp
 from werkzeug.exceptions import default_exceptions, HTTPException, InternalServerError
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
-from datetime import datetime
+import datetime
 
 from helpers import apology, login_required, matric_check, course_code_check, checkdoublemark, get_distance
 
@@ -22,12 +22,17 @@ import qrcode
 # For reading uploaded csv files
 import csv
 
+import random
+import string
+import socket
 # Configure application
 app = Flask(__name__)
 
 # Ensure templates are auto-reloaded
 app.config["TEMPLATES_AUTO_RELOAD"] = True
-
+# This variable represents the maximum time a link can stay valid
+VALID_TIME = 15
+socket.gethostbyname("")
 
 # Ensure responses aren't cached
 @app.after_request
@@ -183,16 +188,127 @@ def password():
 """
 
 
-def send_reset_email(user):
-    token = user.get_reset_token()
+@app.route("/passwordreset", methods=['GET', 'POST'])
+def reset_password():
+    if request.method == 'GET':
+        return render_template("passwordreset.html")
+    else:
+        if 'hash' in session:
+            if session['time'] + datetime.timedelta(minutes=VALID_TIME) < datetime.datetime.now():
+                print(session['time'])
+                print(datetime.datetime.now())
+                flash("Link expired", "error")
+                return render_template("resetrequest.html")
+            old_hash = session['hash'][0]['hash']
+            user_type = session['user_type']
+            new = request.form.get("new")
+            confirm = request.form.get("confirm")
+            if not new:
+                flash("Enter new password", "error")
+
+                return render_template("passwordreset.html")
+            elif not confirm:
+                flash("Enter password confirmation", "error")
+                return render_template("passwordreset.html")
+
+            elif len(new) < 8:
+                flash("Password must be at least 8 characters", "error")
+                return render_template("passwordreset.html")
+
+            # Ensure that passwords match
+            if confirm != new:
+                flash("Passwords do not match!", "error")
+                return render_template("passwordrequest.html")
+            new_hash = generate_password_hash(new)
+            print("old hash:", old_hash)
+            db.execute(f"""UPDATE {user_type} 
+                            SET hash = '{new_hash}'
+                            WHERE hash = :hash """, hash=old_hash)
+            return render_template("login.html")
+        else:
+            flash("Access denied!", "error")
+            return render_template("resetrequest.html")
+
+
+
+@app.route("/verify/<link>", methods=['GET', 'POST'])
+def link_verification(link):
+    """This is going to collect the link received, check validity against the database
+        and test it against the current time given the time stored in the database
+        If the timedelta is less than the allotted amount, then it will forward us to the resetpassword page else it will
+        flash 'link invalid' and take us back to the reset request page"""
+    #valid time in minutes pls
+    # I need a variable to tell the reset_password whether the person is a student or a teacher
+    # I am aware that this is ineffective but I want it to just work for now
+    user_type = "students"
+    stored_link = db.execute("SELECT * FROM links WHERE link = :link", link=link)
+    if len(stored_link) == 0:
+        return apology("You do not have access to this page!", 403)
+    # delta is an important variable that represents the validity of a link
+    delta = datetime.timedelta(minutes=VALID_TIME)
+    """This marks the start of a battle with datetime that I lost"""
+    pattern = re.compile(r"(\d\d)/(\d\d)/(\d\d\d\d) (\d\d):(\d\d):(\d\d)")
+    match = re.match(pattern, stored_link[0]['time'])
+    groups = list(match.groups())
+    saved_date = datetime.datetime(int(groups[2]),int(groups[0]),int(groups[1]),int(groups[3]),int(groups[4]),int(groups[5]))
+    """This marks the end of that battle with me using re instead. A better implementation will be using 'strptime' """
+    # if the previous time plus 15 minutes are less than the time now it means we're within the alloted time
+    if (saved_date + delta) > datetime.datetime.now():
+        # this finds the hash associated with the given email
+        hash = db.execute("SELECT hash FROM students WHERE email = :email", email=stored_link[0]['email'])
+        if len(hash) == 0:
+            hash = db.execute(
+                "SELECT hash FROM staff WHERE email = :email", email=stored_link[0]['email'])
+            user_type = "staff"
+        # if you have checked both staff and students then email is not registered
+        if len(hash) == 0:
+            flash('The email provided is invalid', 'info')
+            return render_template("resetrequest.html")
+        session['hash'] = hash
+        session['time'] = saved_date
+        session['user_type'] = user_type
+        return redirect("/passwordreset")
+    else:
+        flash('Link expired', "error")
+        return render_template('resetrequest.html')
+
+
+
+
+def generate_link(email):
+    """ This is going to recieve a hash, it is going to then create a random link using the current time and store these in a table
+        called 'links'. It returns the link"""
+    characters = list(string.ascii_lowercase + string.ascii_uppercase + string.digits)
+    link = ''
+    current_date = datetime.datetime.now().strftime("%m/%d/%Y %H:%M:%S")
+
+    for i in range(64):
+        link += random.choice(characters)
+    db.execute(f"""INSERT INTO links VALUES ('{link}','{current_date}','{email}')""")
+    return link
+
+def send_reset_email(email):
+    # we need an email for the application, this works...for now
+    app.config['MAIL_SERVER']='smtp.gmail.com'
+    app.config['MAIL_PORT'] = 465
+    app.config['MAIL_USERNAME'] = 'yusufnajlawal@gmail.com'
+    app.config['MAIL_PASSWORD'] = "jjhkhvlnqnrizgbq"
+    app.config['MAIL_USE_TLS'] = False
+    app.config['MAIL_USE_SSL'] = True
+    print("sending mail")
+    mail = Mail(app)
     msg = Message('Password Reset Request',
-                  sender='noreply@demo.com',
-                  recipients=[user.email])
+                  sender='yusufnajlawal@gmail.com',
+                  recipients=[email])
+    link = generate_link(email)
     msg.body = f'''To reset your password, visit the following link:
-{url_for('reset_token', token=token, _external=True)}
+    {request.host_url}verify/{link}
+    This link is only valid for {VALID_TIME} minutes.
+
 If you did not make this request then simply ignore this email and no changes will be made.
 '''
     mail.send(msg)
+    return "sent"
 
 
 @app.route("/reset_password", methods=['GET', 'POST'])
@@ -200,33 +316,13 @@ def reset_request():
     if request.method == "GET":
         return render_template("resetrequest.html")
     else:
-        user = User.query.filter_by(email=form.email.data).first()
-        user = db.execute(
-            "SELECT hash FROM students WHERE email = :email", id=request.form.get("email"))
-        if len(user) == 0:
-            user = db.execute(
-                "SELECT hash FROM staff WHERE email = :email", id=request.form.get("email"))
-        send_reset_email(user)
+        send_reset_email(request.form.get('email'))
+        print('HERE')
+        # this flash is not working
         flash('An email has been sent with instructions to reset your password.', 'info')
         return render_template('login.html')
-    return render_template('resetrequest.html', form=form)
 
 
-@app.route("/reset_password/<token>", methods=['GET', 'POST'])
-def reset_token(token):
-    user = User.verify_reset_token(token)
-    if user is None:
-        flash('That is an invalid or expired token', 'warning')
-        return redirect(url_for('reset_request'))
-    form = ResetPasswordForm()
-    if form.validate_on_submit():
-        hashed_password = bcrypt.generate_password_hash(
-            form.password.data).decode('utf-8')
-        user.password = hashed_password
-        db.session.commit()
-        flash('Your password has been updated! You are now able to log in', 'success')
-        return redirect(url_for('login'))
-    return render_template('reset_token.html', title='Reset Password', form=form)
 
 
 @app.route("/attendedtime")
