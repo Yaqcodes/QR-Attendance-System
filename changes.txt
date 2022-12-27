@@ -1,0 +1,70 @@
+** TO-DO: 
+- Instructor notification from students
+- Student attendance mark request capability (in the event where they’re not able to sign)
+
+- timestamps for attendance tables should be dropdown lists instead of horizontal instances
+
+- split database names using ('virtual columns'?)
+
+- client side input field Checks for all functions
+
+- In helpers.py, create function for checking if something exists in database, e.g if a course is already in database.
+Instead of rows = "SELECT..." in all functions
+if rows:
+...
+blah, blah, blah
+It would look like existence_check(coulmn, table, variable)
+
+- request for lecturer to accept attendance in case student is unable to mark on their own
+- this comes with a notification panel to the lecturere dashboard
+
+- Nice-to-have: for /displayed, the lecturer should be able to click on a student to view their individual attendance for that course
+instead of having to go back to input their matric number
+
+- Work around Start/stop attendance functionality Database call
+- Create 'users' table for authentication
+- Create trigger to automatically add users (staff or student) to the users table with their appropriate role
+
+- Add user role to the cache
+- create helper function to determine user page access with argument as their role e.g has_access('student')
+
+- change index() to work with new user table and role
+
+- change admin() to work with new user table and role
+
+- edit password() to work with cached roles
+- create passwordcheck() in helpers.py / error handling with javascript (function must be applicable in more than one place)
+
+- make new mail for password resets
+
+- REDO MAIL SENDING USING USER SYSTEM
+
+- attendedgroup() dropdown list to display times for each course
+- remove attended variable
+
+- in attendedtime.html and attendedgroup.html, use 'if attended' instead of 'if attended ==1'
+- in attendance html files, still display tables with one cell each 'No courses attended' instead of the no attendance message
+
+- merge attendedtime() and attendedgroup()
+- try to use JS to convert attended time to attended group on client side instead of inside the code making two db calls
+
+- remove inserted()
+
+- remove if_admin()
+
+- newstudent(), register(), new_staff(), etc make input field checks client side and use existence_check()
+
+- Under login(), implement registration_complete() function that detects if any field in the student table is empty
+
+- rewrite mark() to be just type 1
+- make radius a database variable
+
+- break down display() into three/two functions;
+    - only course
+    - only matric
+    - matric and course??
+
+    OR
+
+    - matric provided
+    - no matric provided
