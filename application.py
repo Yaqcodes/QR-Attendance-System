@@ -33,6 +33,7 @@ app = Flask(__name__)
 # Ensure templates are auto-reloaded
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 # This variable represents the maximum time a link can stay valid
+#TODO: make an environment variable
 VALID_TIME = 15
 socket.gethostbyname("")
 
@@ -1653,4 +1654,4 @@ for code in default_exceptions:
 
 # Run Flask
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5000)
+    app.run(host='0.0.0.0', port=8000)
