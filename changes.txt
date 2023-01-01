@@ -3,11 +3,16 @@
 ✅ - Instructor notification from students
 ✅ - Student attendance mark request capability (in the event where they’re not able to sign)
 
+❗️❗️❗️❗️Khalifa - test field validation for mark()
+
 ✅ - timestamps for attendance tables should be dropdown lists instead of horizontal instances
 
 - split database names using ('virtual columns'?)
 
-- client side input field Checks for all functions
+⏳⏳⏳ Khalifa ⏳⏳⏳
+- client side input field Checks for all functions (DONE)
+- clean form input field names for more friendly alerts
+❗️❗️❗️❗️ - remove server side input field checks
 
 ✅ - In helpers.py, create function for checking if something exists in database, e.g if a course is already in database.
 Instead of rows = "SELECT..." in all functions
@@ -26,14 +31,14 @@ instead of having to go back to input their matric number
 - Create 'users' table for authentication
 - Create trigger to automatically add users (staff or student) to the users table with their appropriate role
 
-- Add user role to the cache
-- create helper function to determine user page access with argument as their role e.g has_access('student')
+session['role'] = student/staff/admin ✅ - Add user role to the cache
+not really needed, only needed for admin access✅ - create helper function to determine user page access with argument as their role e.g has_access('student')
 
 - change index() to work with new user table and role
 
 - change admin() to work with new user table and role
 
-- edit password() to work with cached roles
+✅ - edit password() to work with cached roles
 - create passwordcheck() in helpers.py / error handling with javascript (function must be applicable in more than one place)
 
 - make new mail for password resets

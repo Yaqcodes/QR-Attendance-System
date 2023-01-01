@@ -1,12 +1,16 @@
 {% extends "layout.html" %}
 
+{% block script %}
+<script src="../static/validateForm.js"></script>
+{% endblock %} 
+
 {% block title %}
 Generate QR
 {% endblock %}
 
 
 {% block main %}
-<form action="/generate" method="post">
+<form action="/generate" method="post" name="myForm" onsubmit="return validateForm('myForm')">
     <div class="form-group locationbody" id="locationbody">
         <label>Your Location: </label>
         <input class="form-control" id="location" name="location" placeholder="coordinates" type="text" readonly>

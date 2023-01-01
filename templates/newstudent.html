@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
 
+{% block script %}
+<script src="../static/validateForm.js"></script>
+{% endblock %} 
+
 {% block title %}
 Register
 {% endblock %}
@@ -8,7 +12,7 @@ Register
 {% endblock %}
 
 {% block main %}
-<form action="/admin/newstudent" method="POST">
+<form action="/admin/newstudent" method="POST" name="studentRegForm" onsubmit="return validateForm('studentRegForm')">
     <div class="form-group">
         <input autocomplete="off" name="name" placeholder="Full Name" type="text">
     </div>

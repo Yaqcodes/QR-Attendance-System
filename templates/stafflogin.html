@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
 
+{% block script %}
+<script src="../static/validateForm.js"></script>
+{% endblock %} 
+
 {% block admintools %}
 {% endblock %}
 
@@ -13,7 +17,7 @@ Log In
 {% endblock %}
 
 {% block main %}
-<form action="/stafflogin" method="post">
+<form action="/stafflogin" method="post" name="staffLogin" onsubmit="return validateForm('staffLogin')">
     <div class="form-group">
         <input autocomplete="off" autofocus class="form-control" name="username" placeholder="Username/Email"
             type="text">

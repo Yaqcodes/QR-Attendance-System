@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
 
+{% block script %}
+<script src="../static/validateForm.js"></script>
+{% endblock %} 
+
 {% block title %}
 Reset Password
 {% endblock %}
@@ -8,7 +12,7 @@ Reset Password
 {% endblock %}
 
 {% block main %}
-<form action="/reset_password" method="post">
+<form action="/reset_password" method="post" name="requestForm" onsubmit="return validateForm('requestForm')">
     <div class="form-group">
         <input class="form-control" name="email" placeholder="E-mail" type="email">
     </div>

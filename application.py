@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 import datetime
 
-from helpers import apology, login_required, matric_check, checkdoublemark, get_distance, existence_check
+from helpers import apology, login_required, matric_check, checkdoublemark, get_distance, existence_check, if_admin
 
 # Generates a QR code
 # https://github.com/lincolnloop/python-qrcode
@@ -105,14 +105,11 @@ def index():
 def admin():
     """Display admin functions"""
     # TODO: alter admin sql to work with new users db table
-
-    admin = db.execute("SELECT id FROM admin WHERE id = :id",
-                       id=session["user_id"])
-
-    if len(admin) == 0:
-        return apology("You do not have access to this page!", 403)
-    else:
+    
+    if session["role"] == 'admin':
         return render_template("admin.html")
+    else:
+        return apology("You do not have access to this page!", 403)
 
 
 @app.route("/password", methods=["GET", "POST"])
@@ -124,79 +121,73 @@ def password():
         return render_template("password.html")
 
     else:
-        # Determine whether the user is a student or teacher
-        # TODO: Replace student_rows and teacher_rows with cached role call
+        # Determine whether the user is a student or teacher ✅
+        # TODO: Replace student_rows and teacher_rows with cached role call ✅
 
-        student_rows = db.execute("SELECT id FROM students WHERE id = :sid",
-                                  sid=session["user_id"])
-        teacher_rows = db.execute(
-            "SELECT id FROM staff WHERE id = :tid", tid=session["user_id"])
-        if not student_rows and not teacher_rows:
-            return redirect("/login")
+        # Get old password hash
+        # TODO: change this to reflect new user role system ✅
+        if session['role'] == 'student':
+            old_hash = db.execute(
+                "SELECT hash FROM students WHERE id = :id", id=session["user_id"])
         else:
-            # Get old password hash
-            # TODO: change this to reflect new user role system
-            if student_rows:
-                old_hash = db.execute(
-                    "SELECT hash FROM students WHERE id = :id", id=session["user_id"])
-            elif teacher_rows:
-                old_hash = db.execute(
-                    "SELECT hash FROM staff WHERE id = :id", id=session["user_id"])
+            # admin or staff
+            old_hash = db.execute(
+                "SELECT hash FROM staff WHERE id = :id", id=session["user_id"])
 
-            # Get entered details
-            old = request.form.get("old")
-            new = request.form.get("new")
-            confirm = request.form.get("confirm")
+        # Get entered details
+        old = request.form.get("old")
+        new = request.form.get("new")
+        confirm = request.form.get("confirm")
 
-            # Error flash for empty field
-            # TODO: Put all this in a different function in helpers.py
-            # TODO: Make all this client side
-            if not old:
-                flash("Enter old password", "error")
-                return render_template("password.html")
-            elif not new:
-                flash("Enter new password", "error")
-                return render_template("password.html")
-            elif not confirm:
-                flash("Enter password confirmation", "error")
-                return render_template("password.html")
+        # Error flash for empty field
+        # TODO: Put all this in a different function in helpers.py
+        # TODO: Make all this client side
+        if not old:
+            flash("Enter old password", "error")
+            return render_template("password.html")
+        elif not new:
+            flash("Enter new password", "error")
+            return render_template("password.html")
+        elif not confirm:
+            flash("Enter password confirmation", "error")
+            return render_template("password.html")
 
-            elif len(new) < 8:
-                flash("Password must be at least 8 characters", "error")
-                return render_template("password.html")
+        elif len(new) < 8:
+            flash("Password must be at least 8 characters", "error")
+            return render_template("password.html")
 
-            # Ensure that passwords match
-            if confirm != new:
-                flash("Passwords do not match!", "error")
-                return render_template("password.html")
+        # Ensure that passwords match
+        if confirm != new:
+            flash("Passwords do not match!", "error")
+            return render_template("password.html")
 
-            # Ensure old and new passwords are not the same
-            elif old == new:
-                flash("New password too similar to the new one", "error")
-                return render_template("password.html")
+        # Ensure old and new passwords are not the same
+        elif old == new:
+            flash("New password too similar to the new one", "error")
+            return render_template("password.html")
 
-            # Ensure old password is correct
-            elif not check_password_hash(old_hash[0]["hash"], old) and len(old_hash[0]["hash"]) != 0:
-                # second condition in above statement is for when there is no hash in the case of resetting a password
-                flash("Old password is invalid!", "error")
-                return render_template("password.html")
+        # Ensure old password is correct
+        elif not check_password_hash(old_hash[0]["hash"], old) and len(old_hash[0]["hash"]) != 0:
+            # second condition in above statement is for when there is no hash in the case of resetting a password
+            flash("Old password is invalid!", "error")
+            return render_template("password.html")
 
+        else:
+            # Generate new password hash
+            hash = generate_password_hash(new)
+            # TODO: reflect new user role system
+            if student_rows and not teacher_rows:
+                db.execute("UPDATE students SET hash = :hash WHERE id = :id",
+                            hash=hash, id=session["user_id"])
+            elif teacher_rows and not student_rows:
+                db.execute("UPDATE staff SET hash = :hash WHERE id = :id",
+                            hash=hash, id=session["user_id"])
             else:
-                # Generate new password hash
-                hash = generate_password_hash(new)
-                # TODO: reflect new user role system
-                if student_rows and not teacher_rows:
-                    db.execute("UPDATE students SET hash = :hash WHERE id = :id",
-                               hash=hash, id=session["user_id"])
-                elif teacher_rows and not student_rows:
-                    db.execute("UPDATE staff SET hash = :hash WHERE id = :id",
-                               hash=hash, id=session["user_id"])
-                else:
-                    return apology("An unknown error occurred", 500)
+                return apology("An unknown error occurred", 500)
 
-                # Flash success
-                flash("Password successfully changed!", "success")
-                return redirect("/")
+            # Flash success
+            flash("Password successfully changed!", "success")
+            return redirect("/")
 
 
 @app.route("/passwordreset", methods=['GET', 'POST'])
@@ -430,16 +421,6 @@ def inserted():
     return redirect("/insert")
 
 
-def if_admin(user_id):
-    #   determine whether a user has admin access
-    # TODO: rewrite this to use cached data instead of making sql statements
-    admin = db.execute("SELECT id FROM admin WHERE id = :id",
-                       id=user_id)
-
-    if len(admin) == 0:
-        return False
-    return True
-
 
 @app.route("/admin/insert", methods=["GET", "POST"])
 @login_required
@@ -447,7 +428,7 @@ def insert():
     """Insert student data into database (administrator access only)"""
 
     if request.method == "GET":
-        if if_admin(session["user_id"]):
+        if session["role"] == 'admin':
             return render_template("insert.html")
         else:
             return apology("You do not have access to this page!", 403)
@@ -535,7 +516,7 @@ def newstudent():
     """Register new student into database (administrator access only)"""
 
     if request.method == "GET":
-        if if_admin(session["user_id"]):
+        if session["role"] == 'admin':
             return render_template("newstudent.html")
         else:
             return apology("You do not have access to this page!", 403)
@@ -611,7 +592,7 @@ def newcourse():
     """Enter a new course into database (administrator access only)"""
 
     if request.method == "GET":
-        if if_admin(session["user_id"]):
+        if session["role"] == 'admin':
             return render_template("newcourse.html")
         else:
             return apology("You do not have access to this page!", 403)
@@ -818,6 +799,7 @@ def login():
         # Remember which user has logged in
         # TODO: Store cached variables here
         session["user_id"] = rows[0]["id"]
+        session["role"] = 'student'
 
         # Ensure student has completed registration
         # TODO: registration_complete() function detects if any field in the student table is empty
@@ -892,6 +874,10 @@ def stafflogin():
         # Remember which user has logged in
         # TODO: Store chached data here
         session["user_id"] = user_exists[0]["id"]
+        if if_admin(user_exists[0]["id"]):
+            session["role"] = 'admin'
+        else:
+            session["role"] = 'staff'
 
         # Redirect user to staff's courses page
         return redirect("/courses")
@@ -1120,7 +1106,7 @@ def mark(course_id, matric, teacher_id):
                                    tid=session['user_id'], name=first_name)
 
     else:
-        date = datetime.now()
+        date = datetime.datetime.now()
         # Max allowable radius from venue in which students can mark attendance (meters)
         # TODO: store RADIUS as a database variable instead ✅
 
