@@ -29,9 +29,16 @@ Attended
     <tbody>
         {% for row in times %}
         <tr>
-            {% for element in times[row] %}
-            <td>{{ element }}</td>
+            {% for n in range(3) %}
+            <td>{{ times[row][n] }}</td>
             {% endfor %}
+            <td>
+                <select name="times">
+                {% for n in range(3,((times[row][2])+3)) %}
+                <option value="{{ times[row][n] }}">{{ times[row][n] }}  </option>
+                {% endfor %}
+                </select>
+            </td>
         </tr>
         {% endfor %}
         <tr>

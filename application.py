@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 import datetime
 
-from helpers import apology, login_required, matric_check, course_code_check, checkdoublemark, get_distance
+from helpers import apology, login_required, matric_check, checkdoublemark, get_distance, existence_check
 
 # Generates a QR code
 # https://github.com/lincolnloop/python-qrcode
@@ -32,9 +32,6 @@ app = Flask(__name__)
 
 # Ensure templates are auto-reloaded
 app.config["TEMPLATES_AUTO_RELOAD"] = True
-# This variable represents the maximum time a link can stay valid
-#TODO: make an environment variable
-VALID_TIME = 15
 socket.gethostbyname("")
 
 # Ensure responses aren't cached
@@ -70,6 +67,16 @@ mail = Mail(app)
 # Configure CS50 Library to use SQLite database
 #webver db = SQL("sqlite:///abuad-qr-attendance/attendance.db")
 db = SQL("sqlite:///attendance.db")
+
+
+
+#TODO: make environment variable ✅
+# This variable represents the maximum time a link can stay valid
+VALID_TIME = int(db.execute('SELECT value FROM variables WHERE name = :name', name='valid_time')[0]['value'])
+# Maximum allowable attendance marking radius, used in mark()
+RADIUS = int(db.execute('SELECT value FROM variables WHERE name = :name', name='radius')[0]['value'])
+# cookie_timeout, used in mark()
+COOKIE_TIMEOUT = int(db.execute('SELECT value FROM variables WHERE name = :name', name='cookie_timeout')[0]['value'])
 
 # domain of website
 domain = "yaqcodes.pythonanywhere.com"
@@ -620,11 +627,10 @@ def newcourse():
         code = code.upper()
 
         # Ensure course code does not already exist
-        # TODO: USE THE NEWLY CREATED existence_check() function to implement this
-        course_row = db.execute(
-            "SELECT code FROM courses WHERE code LIKE :code", code=code)
-        if course_row:
-            if course_row[0]["code"]:
+        # TODO: USE THE NEWLY CREATED existence_check() function to implement this✅
+        course_exists = existence_check('code', 'courses', 'code', code)
+        if course_exists:
+            if course_exists[0]["code"]:
                 flash("Course code already taken!", "error")
                 return render_template("newcourse.html")
 
@@ -677,10 +683,9 @@ def register():
         name = request.form.get("name")
 
         # Ensure matric number exists
-        # TODO: USE THE existence_check() function to do this instead
-        rows = db.execute(
-            "SELECT * FROM students WHERE matric LIKE :matric", matric=matric)
-        if len(rows) == 0:
+        # TODO: USE THE existence_check() function to do this instead✅
+        matric_exists = existence_check('*', 'students', 'matric', matric)
+        if len(matric_exists) == 0:
             # Ensure not more than one user can have the same username
             return apology("Student not in database!")
 
@@ -864,28 +869,29 @@ def stafflogin():
             return render_template("stafflogin.html")
 
         # Query database for username/email
-        rows = db.execute("SELECT * FROM staff WHERE username LIKE :username OR email LIKE :username",
-                          username=request.form.get("username"))
+        user_exists = existence_check('*', 'staff', 'username', request.form.get("username"))
+        if not user_exists:
+            user_exists = existence_check('*', 'staff', 'email', request.form.get("username"))
 
-        # TODO: existence_check()
-        if not rows:
+        # TODO: existence_check()✅
+        if not user_exists:
             flash("Invalid username and/or password!", "error")
             return render_template("stafflogin.html")
 
         # To reset user password, delete hash from database
-        if not rows[0]["hash"]:
+        if not user_exists[0]["hash"]:
             # Remember which user has logged in
-            session["user_id"] = rows[0]["id"]
+            session["user_id"] = user_exists[0]["id"]
             return redirect("/password")
 
         # Ensure username exists and password is correct
-        if len(rows) != 1 or not check_password_hash(rows[0]["hash"], request.form.get("password")):
+        if len(user_exists) != 1 or not check_password_hash(user_exists[0]["hash"], request.form.get("password")):
             flash("Invalid username and/or password!", "error")
             return render_template("stafflogin.html")
 
         # Remember which user has logged in
         # TODO: Store chached data here
-        session["user_id"] = rows[0]["id"]
+        session["user_id"] = user_exists[0]["id"]
 
         # Redirect user to staff's courses page
         return redirect("/courses")
@@ -957,16 +963,15 @@ def add():
         code = request.form.get("code")
 
         # Get added course's id
-        course_row = db.execute(
-            "SELECT id FROM courses WHERE code LIKE :code", code=code)
+        course_exists = existence_check('id', 'courses', 'code', code)
 
         # Ensure course exists
-        # TODO: existence_check()
-        if not course_row:
+        # TODO: existence_check()✅
+        if not course_exists:
             flash("This course does not exist yet!", "error")
             return render_template("add.html")
         else:
-            course_id = course_row[0]["id"]
+            course_id = course_exists[0]["id"]
 
         # Ensure teacher does not already have this course
         check = db.execute("SELECT course_id FROM teachers WHERE teacher_id = :teacher_id AND course_id = :course_id",
@@ -1006,16 +1011,15 @@ def remove():
         code = request.form.get("code")
 
         # Get the id of the course to be added
-        course_row = db.execute(
-            "SELECT id FROM courses WHERE code LIKE :code", code=code)
+        course_exists = existence_check('id', 'courses', 'code', code)
 
         # Ensure course exists
-        # TODO: existence_check()
-        if not course_row:
+        # TODO: existence_check()✅
+        if not course_exists:
             flash("This course does not exist yet!", "error")
             return render_template("remove.html")
         else:
-            course_id = course_row[0]["id"]
+            course_id = course_exists[0]["id"]
 
         # Ensure it is a course the teacher teaches
         check = db.execute("SELECT course_id FROM teachers WHERE course_id = :cid AND teacher_id = :tid",
@@ -1044,8 +1048,8 @@ def mark(course_id, matric, teacher_id):
 
     # set time limit for which a student will be allowed to mark attendance again for the same class,
     # a typical AUN Class lasts 105 minutes
-    # TODO: store in database under variables
-    time_limit = 60 * 105   # set_cookies.max_age takes seconds
+    # TODO: store time_limit in database under variables ✅
+    time_limit = COOKIE_TIMEOUT   # set_cookies.max_age takes seconds
 
     # Type 1 -- also covers for a case of unique attendance sheet for specific class where both cid and matric are
     # defined in qr
@@ -1118,8 +1122,8 @@ def mark(course_id, matric, teacher_id):
     else:
         date = datetime.now()
         # Max allowable radius from venue in which students can mark attendance (meters)
-        # TODO: store this as a database variable instead
-        radius = 70
+        # TODO: store RADIUS as a database variable instead ✅
+
         # get venue location
         class_location_row = db.execute("SELECT location from teachers where course_id = :cid AND teacher_id = :tid", cid=course_id, tid=teacher_id)[0]['location']
         class_location = class_location_row.split(", ")
@@ -1163,7 +1167,7 @@ def mark(course_id, matric, teacher_id):
             if len(student_location) != 2:
                 flash("Please enter coordinates!", "error")
                 return redirect(f"/mark/{course_id}/0/{teacher_id}")
-            elif get_distance(class_location, student_location) > radius:
+            elif get_distance(class_location, student_location) > RADIUS:
                 flash(f"Ensure you are at class venue!\nDistance from class: {round(get_distance(class_location, student_location))}m", "error")
                 return redirect(f"/mark/{course_id}/0/{teacher_id}")
 

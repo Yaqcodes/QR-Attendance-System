@@ -175,3 +175,20 @@ def get_distance(loc1, loc2):
 
     # calculate the result in m
     return(c * r * 1000)
+
+
+def existence_check(item, table, condition_name, condition_value):
+    '''This function checks the database if a certain item exists
+        It return True only if the item exists given the provided condition(s) and False in any other case'''
+    # ENSURE THAT ALL ARGUMENTS ARE STRINGS, (condition_value may be string or integer)
+
+    # Check for LIKE/==, multiple conditions, AND/OR
+    try: 
+        rows = db.execute(f"SELECT {item} FROM {table} WHERE {condition_name} LIKE '{condition_value}'")
+    except RuntimeError:
+        raise Exception('Ensure provided arguments are correct')
+
+    if not rows:
+        return False
+    return rows
+

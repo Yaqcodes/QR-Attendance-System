@@ -1,22 +1,23 @@
-** TO-DO: 
-- Instructor notification from students
-- Student attendance mark request capability (in the event where they’re not able to sign)
 
-- timestamps for attendance tables should be dropdown lists instead of horizontal instances
+** TO-DO: 
+✅ - Instructor notification from students
+✅ - Student attendance mark request capability (in the event where they’re not able to sign)
+
+✅ - timestamps for attendance tables should be dropdown lists instead of horizontal instances
 
 - split database names using ('virtual columns'?)
 
 - client side input field Checks for all functions
 
-- In helpers.py, create function for checking if something exists in database, e.g if a course is already in database.
+✅ - In helpers.py, create function for checking if something exists in database, e.g if a course is already in database.
 Instead of rows = "SELECT..." in all functions
 if rows:
 ...
 blah, blah, blah
 It would look like existence_check(coulmn, table, variable)
 
-- request for lecturer to accept attendance in case student is unable to mark on their own
-- this comes with a notification panel to the lecturere dashboard
+✅ - request for lecturer to accept attendance in case student is unable to mark on their own
+✅ - this comes with a notification panel to the lecturere dashboard
 
 - Nice-to-have: for /displayed, the lecturer should be able to click on a student to view their individual attendance for that course
 instead of having to go back to input their matric number
@@ -39,7 +40,8 @@ instead of having to go back to input their matric number
 
 - REDO MAIL SENDING USING USER SYSTEM
 
-- attendedgroup() dropdown list to display times for each course
+✅ - attendedgroup() and display() dropdown list to display times for each course
+- make times friendly with .csv download
 - remove attended variable
 
 - in attendedtime.html and attendedgroup.html, use 'if attended' instead of 'if attended ==1'
@@ -68,3 +70,10 @@ instead of having to go back to input their matric number
 
     - matric provided
     - no matric provided
+
+
+    NAJ tweaks:
+    * Request status for students
+    * flash for pending requests for lecturers
+    * ensure no double marking from accepting various requests
+    * 
