@@ -68,3 +68,7 @@ instead of having to go back to input their matric number
 
     - matric provided
     - no matric provided
+
+- Update layout.html, it currently says notifications but it should say 'request attendance' if the user type is student.
+
+- When the previous step is complete, 

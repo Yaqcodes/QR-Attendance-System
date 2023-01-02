@@ -22,7 +22,7 @@ import qrcode
 # For reading uploaded csv files
 import csv
 
-import random2 as random
+import random
 import string
 import socket
 
@@ -1640,6 +1640,59 @@ def upload():
             return apology("Failed to read file", 500)
 
 
+@ app.route("/requests", methods=["GET", "POST"])
+def requests():
+    if request.method == "GET":
+        student_requests = db.execute(
+                "select student_id,requests.state,date,name,c.course,code,c.id as course_id,request_id from requests inner join teachers on teachers.course_id = requests.course inner join staff s on teachers.teacher_id = s.id inner join courses c on c.id = requests.course where teachers.teacher_id = :tid order by date desc",tid=session.get("user_id"))
+        return render_template("requests.html", student_requests=student_requests)
+    else:
+        state = request.form.get("state")
+        request_id = request.form.get("request_id")
+        student_id = request.form.get("student_id")
+        course_id = request.form.get("course_id")
+        if state == "accepted":
+            db.execute("UPDATE requests set state = :state where request_id = :request_id", state=state,request_id=request_id)
+            db.execute("INSERT INTO attendance (student_id, course_id,time) VALUES (:student_id,:course_id,:time)", student_id=student_id,course_id=course_id,time=datetime.datetime.now())
+            flash('Attendance request accepted', 'success')
+            return redirect('requests')
+        else:
+            flash('Attendance request rejected', 'error')
+            db.execute("UPDATE requests set state = :state where request_id = :request_id", state=state,request_id=request_id)
+            return redirect('requests')
+
+
+    
+@ app.route("/attendance_request", methods=["GET", "POST"])
+def attendance_request():
+    if request.method == "GET":
+        return render_template("attendance_request.html")
+    else:
+        # Get the course_code from the input field
+        course_code = request.form['course_code']
+
+        # Execute the SELECT query to retrieve the course
+        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code=:course_code", course_code=course_code)
+        course = course[0]
+        # If the course was not found, flash an error message
+        if course is None:
+            flash('Error: course not found')
+            return redirect(url_for('attendance_request'))
+        
+        if course["state"] == 0:
+            flash(f'Error: attendance closed for {course_code}')
+        
+        else:
+            student_id = session.get("user_id")
+            course_id = course['id']
+            sql = 'INSERT INTO requests (student_id, course, state) VALUES (:student_id, :course_id, "posted")'
+            db.execute(sql,course_id=course_id,student_id=student_id)
+            flash("Attendance requests successfully sent.", "success")
+            return redirect("/")
+            
+
+
+
 def errorhandler(e):
     """Handle error"""
     if not isinstance(e, HTTPException):
@@ -1654,3 +1707,4 @@ for code in default_exceptions:
 # Run Flask
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=5000)
+

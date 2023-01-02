@@ -20,11 +20,33 @@
     <meta name="msapplication-TileColor" content="#00a300">
     <meta name="theme-color" content="#ffffff">
     <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" integrity="sha512-+LwcI4V7b+/J8QVQ4sF2AsVf4PJYIhE2Vu+cwD0F0mXA6DtAi4uDcNzZj3Y/Yq3i5uFh6OgN1/N3C9G/NU5R5DA==" crossorigin="anonymous" />
 
+
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.4/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.js"></script>
+    <script
+    src="https://use.fontawesome.com/releases/v6.1.0/js/all.js"
+    crossorigin="anonymous"
+  ></script>
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"></script>
     <script src="{{ url_for('static', filename='flash.js') }}"></script>
+
+    <script>
+window.addEventListener("DOMContentLoaded", (event) => {
+  // Simple-DataTables
+  // https://github.com/fiduswriter/Simple-DataTables/wiki
+
+  const datatablesSimple = document.getElementById("datatablesSimple");
+  if (datatablesSimple) {
+    new simpleDatatables.DataTable(datatablesSimple);
+  }
+});
+
+    </script>
     {% block script %}{% endblock %}
 
     <title>QR Attendance: {% block title %}{% endblock %}</title>
@@ -53,6 +75,8 @@
                     {% endblock %}
                 </ul>
                 <ul class="navbar-nav ml-auto mt-2">
+                    <li class="nav-item"> <a href="/requests" class="nav-link">Notifications</a></li>
+                    <li class="nav-item"> <a href="/attendance_request" class="nav-link">Attendance request</a></li>
                     <li class="nav-item"><a class="nav-link" href="/password">Change Password</a></li>
                     <li class="nav-item"><a class="nav-link" href="/logout">Log Out</a></li>
                 </ul>
