@@ -1663,7 +1663,7 @@ def attendance_request():
         course_code = request.form['course_code']
 
         # Execute the SELECT query to retrieve the course
-        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code=:course_code", course_code=course_code)
+        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code LIKE course_code", course_code=course_code)
         course = course[0]
         # If the course was not found, flash an error message
         if course is None:
