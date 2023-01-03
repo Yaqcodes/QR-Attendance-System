@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 import datetime
 
-from helpers import apology, login_required, matric_check, checkdoublemark, get_distance, existence_check, if_admin
+from helpers import apology, login_required, matric_check, checkdoublemark, get_distance, existence_check, is_admin
 
 # Generates a QR code
 # https://github.com/lincolnloop/python-qrcode
@@ -874,7 +874,7 @@ def stafflogin():
         # Remember which user has logged in
         # TODO: Store chached data here
         session["user_id"] = user_exists[0]["id"]
-        if if_admin(user_exists[0]["id"]):
+        if is_admin(user_exists[0]["id"]):
             session["role"] = 'admin'
         else:
             session["role"] = 'staff'
