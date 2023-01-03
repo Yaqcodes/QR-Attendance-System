@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
 
+{% block script %}
+<script src="../static/validateForm.js"></script>
+{% endblock %} 
+
 {% block title %}
 Mark Attendance
 {% endblock %}
@@ -12,7 +16,7 @@ Mark Attendance
 {% if matric == "0" %}
 <h1>Welcome back to <b>{{code}}: {{course_name}}</b> 👨🏾‍🏫</h1>
 <br>
-<form action="/mark/{{cid}}/{{matric}}/{{tid}}" method="post">
+<form action="/mark/{{cid}}/{{matric}}/{{tid}}" method="post" name="markForm" onsubmit="return validateForm('markForm')">
     <div class="form-group">
         <input autofocus="" class="form-control" name="matric" placeholder="Matric No." type="text">
     </div>

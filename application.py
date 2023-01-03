@@ -13,7 +13,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 import datetime
 
-from helpers import apology, login_required, matric_check, course_code_check, checkdoublemark, get_distance
+from helpers import apology, login_required, matric_check, checkdoublemark, get_distance, existence_check, if_admin
 
 # Generates a QR code
 # https://github.com/lincolnloop/python-qrcode
@@ -32,8 +32,6 @@ app = Flask(__name__)
 
 # Ensure templates are auto-reloaded
 app.config["TEMPLATES_AUTO_RELOAD"] = True
-# This variable represents the maximum time a link can stay valid
-VALID_TIME = 15
 socket.gethostbyname("")
 
 # Ensure responses aren't cached
@@ -70,6 +68,16 @@ mail = Mail(app)
 #webver db = SQL("sqlite:///abuad-qr-attendance/attendance.db")
 db = SQL("sqlite:///attendance.db")
 
+
+
+#TODO: make environment variable ✅
+# This variable represents the maximum time a link can stay valid
+VALID_TIME = int(db.execute('SELECT value FROM variables WHERE name = :name', name='valid_time')[0]['value'])
+# Maximum allowable attendance marking radius, used in mark()
+RADIUS = int(db.execute('SELECT value FROM variables WHERE name = :name', name='radius')[0]['value'])
+# cookie_timeout, used in mark()
+COOKIE_TIMEOUT = int(db.execute('SELECT value FROM variables WHERE name = :name', name='cookie_timeout')[0]['value'])
+
 # domain of website
 domain = "yaqcodes.pythonanywhere.com"
 
@@ -97,14 +105,11 @@ def index():
 def admin():
     """Display admin functions"""
     # TODO: alter admin sql to work with new users db table
-
-    admin = db.execute("SELECT id FROM admin WHERE id = :id",
-                       id=session["user_id"])
-
-    if len(admin) == 0:
-        return apology("You do not have access to this page!", 403)
-    else:
+    
+    if session["role"] == 'admin':
         return render_template("admin.html")
+    else:
+        return apology("You do not have access to this page!", 403)
 
 
 @app.route("/password", methods=["GET", "POST"])
@@ -116,79 +121,73 @@ def password():
         return render_template("password.html")
 
     else:
-        # Determine whether the user is a student or teacher
-        # TODO: Replace student_rows and teacher_rows with cached role call
+        # Determine whether the user is a student or teacher ✅
+        # TODO: Replace student_rows and teacher_rows with cached role call ✅
 
-        student_rows = db.execute("SELECT id FROM students WHERE id = :sid",
-                                  sid=session["user_id"])
-        teacher_rows = db.execute(
-            "SELECT id FROM staff WHERE id = :tid", tid=session["user_id"])
-        if not student_rows and not teacher_rows:
-            return redirect("/login")
+        # Get old password hash
+        # TODO: change this to reflect new user role system ✅
+        if session['role'] == 'student':
+            old_hash = db.execute(
+                "SELECT hash FROM students WHERE id = :id", id=session["user_id"])
         else:
-            # Get old password hash
-            # TODO: change this to reflect new user role system
-            if student_rows:
-                old_hash = db.execute(
-                    "SELECT hash FROM students WHERE id = :id", id=session["user_id"])
-            elif teacher_rows:
-                old_hash = db.execute(
-                    "SELECT hash FROM staff WHERE id = :id", id=session["user_id"])
+            # admin or staff
+            old_hash = db.execute(
+                "SELECT hash FROM staff WHERE id = :id", id=session["user_id"])
 
-            # Get entered details
-            old = request.form.get("old")
-            new = request.form.get("new")
-            confirm = request.form.get("confirm")
+        # Get entered details
+        old = request.form.get("old")
+        new = request.form.get("new")
+        confirm = request.form.get("confirm")
 
-            # Error flash for empty field
-            # TODO: Put all this in a different function in helpers.py
-            # TODO: Make all this client side
-            if not old:
-                flash("Enter old password", "error")
-                return render_template("password.html")
-            elif not new:
-                flash("Enter new password", "error")
-                return render_template("password.html")
-            elif not confirm:
-                flash("Enter password confirmation", "error")
-                return render_template("password.html")
+        # Error flash for empty field
+        # TODO: Put all this in a different function in helpers.py
+        # TODO: Make all this client side
+        if not old:
+            flash("Enter old password", "error")
+            return render_template("password.html")
+        elif not new:
+            flash("Enter new password", "error")
+            return render_template("password.html")
+        elif not confirm:
+            flash("Enter password confirmation", "error")
+            return render_template("password.html")
 
-            elif len(new) < 8:
-                flash("Password must be at least 8 characters", "error")
-                return render_template("password.html")
+        elif len(new) < 8:
+            flash("Password must be at least 8 characters", "error")
+            return render_template("password.html")
 
-            # Ensure that passwords match
-            if confirm != new:
-                flash("Passwords do not match!", "error")
-                return render_template("password.html")
+        # Ensure that passwords match
+        if confirm != new:
+            flash("Passwords do not match!", "error")
+            return render_template("password.html")
 
-            # Ensure old and new passwords are not the same
-            elif old == new:
-                flash("New password too similar to the new one", "error")
-                return render_template("password.html")
+        # Ensure old and new passwords are not the same
+        elif old == new:
+            flash("New password too similar to the new one", "error")
+            return render_template("password.html")
 
-            # Ensure old password is correct
-            elif not check_password_hash(old_hash[0]["hash"], old) and len(old_hash[0]["hash"]) != 0:
-                # second condition in above statement is for when there is no hash in the case of resetting a password
-                flash("Old password is invalid!", "error")
-                return render_template("password.html")
+        # Ensure old password is correct
+        elif not check_password_hash(old_hash[0]["hash"], old) and len(old_hash[0]["hash"]) != 0:
+            # second condition in above statement is for when there is no hash in the case of resetting a password
+            flash("Old password is invalid!", "error")
+            return render_template("password.html")
 
+        else:
+            # Generate new password hash
+            hash = generate_password_hash(new)
+            # TODO: reflect new user role system
+            if student_rows and not teacher_rows:
+                db.execute("UPDATE students SET hash = :hash WHERE id = :id",
+                            hash=hash, id=session["user_id"])
+            elif teacher_rows and not student_rows:
+                db.execute("UPDATE staff SET hash = :hash WHERE id = :id",
+                            hash=hash, id=session["user_id"])
             else:
-                # Generate new password hash
-                hash = generate_password_hash(new)
-                # TODO: reflect new user role system
-                if student_rows and not teacher_rows:
-                    db.execute("UPDATE students SET hash = :hash WHERE id = :id",
-                               hash=hash, id=session["user_id"])
-                elif teacher_rows and not student_rows:
-                    db.execute("UPDATE staff SET hash = :hash WHERE id = :id",
-                               hash=hash, id=session["user_id"])
-                else:
-                    return apology("An unknown error occurred", 500)
+                return apology("An unknown error occurred", 500)
 
-                # Flash success
-                flash("Password successfully changed!", "success")
-                return redirect("/")
+            # Flash success
+            flash("Password successfully changed!", "success")
+            return redirect("/")
 
 
 @app.route("/passwordreset", methods=['GET', 'POST'])
@@ -422,16 +421,6 @@ def inserted():
     return redirect("/insert")
 
 
-def if_admin(user_id):
-    #   determine whether a user has admin access
-    # TODO: rewrite this to use cached data instead of making sql statements
-    admin = db.execute("SELECT id FROM admin WHERE id = :id",
-                       id=user_id)
-
-    if len(admin) == 0:
-        return False
-    return True
-
 
 @app.route("/admin/insert", methods=["GET", "POST"])
 @login_required
@@ -439,7 +428,7 @@ def insert():
     """Insert student data into database (administrator access only)"""
 
     if request.method == "GET":
-        if if_admin(session["user_id"]):
+        if session["role"] == 'admin':
             return render_template("insert.html")
         else:
             return apology("You do not have access to this page!", 403)
@@ -527,7 +516,7 @@ def newstudent():
     """Register new student into database (administrator access only)"""
 
     if request.method == "GET":
-        if if_admin(session["user_id"]):
+        if session["role"] == 'admin':
             return render_template("newstudent.html")
         else:
             return apology("You do not have access to this page!", 403)
@@ -603,7 +592,7 @@ def newcourse():
     """Enter a new course into database (administrator access only)"""
 
     if request.method == "GET":
-        if if_admin(session["user_id"]):
+        if session["role"] == 'admin':
             return render_template("newcourse.html")
         else:
             return apology("You do not have access to this page!", 403)
@@ -619,11 +608,10 @@ def newcourse():
         code = code.upper()
 
         # Ensure course code does not already exist
-        # TODO: USE THE NEWLY CREATED existence_check() function to implement this
-        course_row = db.execute(
-            "SELECT code FROM courses WHERE code LIKE :code", code=code)
-        if course_row:
-            if course_row[0]["code"]:
+        # TODO: USE THE NEWLY CREATED existence_check() function to implement this✅
+        course_exists = existence_check('code', 'courses', 'code', code)
+        if course_exists:
+            if course_exists[0]["code"]:
                 flash("Course code already taken!", "error")
                 return render_template("newcourse.html")
 
@@ -676,10 +664,9 @@ def register():
         name = request.form.get("name")
 
         # Ensure matric number exists
-        # TODO: USE THE existence_check() function to do this instead
-        rows = db.execute(
-            "SELECT * FROM students WHERE matric LIKE :matric", matric=matric)
-        if len(rows) == 0:
+        # TODO: USE THE existence_check() function to do this instead✅
+        matric_exists = existence_check('*', 'students', 'matric', matric)
+        if len(matric_exists) == 0:
             # Ensure not more than one user can have the same username
             return apology("Student not in database!")
 
@@ -812,6 +799,7 @@ def login():
         # Remember which user has logged in
         # TODO: Store cached variables here
         session["user_id"] = rows[0]["id"]
+        session["role"] = 'student'
 
         # Ensure student has completed registration
         # TODO: registration_complete() function detects if any field in the student table is empty
@@ -863,28 +851,33 @@ def stafflogin():
             return render_template("stafflogin.html")
 
         # Query database for username/email
-        rows = db.execute("SELECT * FROM staff WHERE username LIKE :username OR email LIKE :username",
-                          username=request.form.get("username"))
+        user_exists = existence_check('*', 'staff', 'username', request.form.get("username"))
+        if not user_exists:
+            user_exists = existence_check('*', 'staff', 'email', request.form.get("username"))
 
-        # TODO: existence_check()
-        if not rows:
+        # TODO: existence_check()✅
+        if not user_exists:
             flash("Invalid username and/or password!", "error")
             return render_template("stafflogin.html")
 
         # To reset user password, delete hash from database
-        if not rows[0]["hash"]:
+        if not user_exists[0]["hash"]:
             # Remember which user has logged in
-            session["user_id"] = rows[0]["id"]
+            session["user_id"] = user_exists[0]["id"]
             return redirect("/password")
 
         # Ensure username exists and password is correct
-        if len(rows) != 1 or not check_password_hash(rows[0]["hash"], request.form.get("password")):
+        if len(user_exists) != 1 or not check_password_hash(user_exists[0]["hash"], request.form.get("password")):
             flash("Invalid username and/or password!", "error")
             return render_template("stafflogin.html")
 
         # Remember which user has logged in
         # TODO: Store chached data here
-        session["user_id"] = rows[0]["id"]
+        session["user_id"] = user_exists[0]["id"]
+        if if_admin(user_exists[0]["id"]):
+            session["role"] = 'admin'
+        else:
+            session["role"] = 'staff'
 
         # Redirect user to staff's courses page
         return redirect("/courses")
@@ -956,16 +949,15 @@ def add():
         code = request.form.get("code")
 
         # Get added course's id
-        course_row = db.execute(
-            "SELECT id FROM courses WHERE code LIKE :code", code=code)
+        course_exists = existence_check('id', 'courses', 'code', code)
 
         # Ensure course exists
-        # TODO: existence_check()
-        if not course_row:
+        # TODO: existence_check()✅
+        if not course_exists:
             flash("This course does not exist yet!", "error")
             return render_template("add.html")
         else:
-            course_id = course_row[0]["id"]
+            course_id = course_exists[0]["id"]
 
         # Ensure teacher does not already have this course
         check = db.execute("SELECT course_id FROM teachers WHERE teacher_id = :teacher_id AND course_id = :course_id",
@@ -1005,16 +997,15 @@ def remove():
         code = request.form.get("code")
 
         # Get the id of the course to be added
-        course_row = db.execute(
-            "SELECT id FROM courses WHERE code LIKE :code", code=code)
+        course_exists = existence_check('id', 'courses', 'code', code)
 
         # Ensure course exists
-        # TODO: existence_check()
-        if not course_row:
+        # TODO: existence_check()✅
+        if not course_exists:
             flash("This course does not exist yet!", "error")
             return render_template("remove.html")
         else:
-            course_id = course_row[0]["id"]
+            course_id = course_exists[0]["id"]
 
         # Ensure it is a course the teacher teaches
         check = db.execute("SELECT course_id FROM teachers WHERE course_id = :cid AND teacher_id = :tid",
@@ -1043,8 +1034,8 @@ def mark(course_id, matric, teacher_id):
 
     # set time limit for which a student will be allowed to mark attendance again for the same class,
     # a typical AUN Class lasts 105 minutes
-    # TODO: store in database under variables
-    time_limit = 60 * 105   # set_cookies.max_age takes seconds
+    # TODO: store time_limit in database under variables ✅
+    time_limit = COOKIE_TIMEOUT   # set_cookies.max_age takes seconds
 
     # Type 1 -- also covers for a case of unique attendance sheet for specific class where both cid and matric are
     # defined in qr
@@ -1115,10 +1106,10 @@ def mark(course_id, matric, teacher_id):
                                    tid=session['user_id'], name=first_name)
 
     else:
-        date = datetime.now()
+        date = datetime.datetime.now()
         # Max allowable radius from venue in which students can mark attendance (meters)
-        # TODO: store this as a database variable instead
-        radius = 70
+        # TODO: store RADIUS as a database variable instead ✅
+
         # get venue location
         class_location_row = db.execute("SELECT location from teachers where course_id = :cid AND teacher_id = :tid", cid=course_id, tid=teacher_id)[0]['location']
         class_location = class_location_row.split(", ")
@@ -1162,7 +1153,7 @@ def mark(course_id, matric, teacher_id):
             if len(student_location) != 2:
                 flash("Please enter coordinates!", "error")
                 return redirect(f"/mark/{course_id}/0/{teacher_id}")
-            elif get_distance(class_location, student_location) > radius:
+            elif get_distance(class_location, student_location) > RADIUS:
                 flash(f"Ensure you are at class venue!\nDistance from class: {round(get_distance(class_location, student_location))}m", "error")
                 return redirect(f"/mark/{course_id}/0/{teacher_id}")
 
@@ -1706,5 +1697,5 @@ for code in default_exceptions:
 
 # Run Flask
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=5000)
+    app.run(host='0.0.0.0', port=8000)
 

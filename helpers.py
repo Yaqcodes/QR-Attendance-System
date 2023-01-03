@@ -175,4 +175,3 @@ def get_distance(loc1, loc2):
 
     # calculate the result in m
     return(c * r * 1000)
-

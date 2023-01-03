@@ -1,11 +1,15 @@
 {% extends "layout.html" %}
 
+{% block script %}
+<script src="../static/validateForm.js"></script>
+{% endblock %} 
+
 {% block title %}
 Add Course
 {% endblock %}
 
 {% block main %}
-<form action="/courses/add" method="post">
+<form action="/courses/add" method="post" name="myForm" onsubmit="return validateForm('myForm')">
     <span class="warning">*Course Code format: "ENG ###"</span>
     <div class="form-group">
         <input class="form-control" name="code" placeholder="Course Code" type="">

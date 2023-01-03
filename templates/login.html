@@ -1,5 +1,9 @@
 {% extends "layout.html" %}
 
+{% block script %}
+<script src="../static/validateForm.js"></script>
+{% endblock %} 
+
 {% block title %}
 Log In
 {% endblock %}
@@ -13,7 +17,7 @@ Log In
 {% endblock %}
 
 {% block main %}
-<form action="/login" method="post">
+<form action="/login" method="post" name="myForm" onsubmit="return validateForm('myForm')">
     <div class="form-group">
         <input autofocus class="form-control" name="matric" placeholder="Matric Number" type="text">
     </div>

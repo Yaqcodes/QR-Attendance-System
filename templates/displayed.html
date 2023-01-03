@@ -2,7 +2,7 @@
 
 {% block script %}
 <script src="../static/download.js"></script>
-{% endblock %}
+{% endblock %}  
 
 {% block title %}
 {{ code }} Attendance
@@ -23,10 +23,10 @@
             {% if type == 1 %}
             <th>Classes Attended</th>
             <th>Course</th>
-            <th>Time</th>
+            <th>Times</th>
             {% else %}
             <th>Classes Attended</th>
-            <th>Time</th>
+            <th>Times</th>
             {% endif %}
         </tr>
     </thead>
@@ -38,9 +38,13 @@
             <td>{{ subdata[student]["data"][element] }}</td>
             {% endfor %}
 
+            <td>
+            <select name="times">
             {% for course in subdata[student]["courses"] %}
-            <td>{{ course }}</td>
+            <option value="{{ course }}">{{ course }}</option>
             {% endfor %}
+            </select>
+            </td>
 
         </tr>
         {% endfor %}
@@ -57,9 +61,17 @@
             <td>{{ course }}</td>
 
             {% else %}
-            {% for item in subdata[student]["courses"][course] %}
-            <td>{{ item }}</td>
+            {% for n in range(2) %}
+            <td>{{ subdata[student]["courses"][course][n] }}</td>
             {% endfor %}
+
+            <td>
+            <select name="times">
+            {% for n in range(2,(2+subdata[student]["courses"][course][0])) %}
+            <option value="{{ subdata[student]['courses'][course][n] }}">{{ subdata[student]["courses"][course][n] }}</option>
+            {% endfor %}
+            </select>
+            </td>
             {% endif %}
 
         </tr>
