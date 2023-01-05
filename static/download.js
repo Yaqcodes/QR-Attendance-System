@@ -6,7 +6,7 @@ function download_table_as_csv(table_id) {
     // Construct csv
     var csv = [];
     for (var i = 0; i < rows.length; i++) {
-        var row = [], cols = rows[i].querySelectorAll('td, th');
+        var row = [], cols = rows[i].querySelectorAll('td, th, option');
         for (var j = 0; j < cols.length; j++) {
             // Clean innertext to remove multiple spaces and jumpline (break csv)
             var data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, '').replace(/(\s\s)/gm, ' ')

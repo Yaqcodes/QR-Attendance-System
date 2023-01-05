@@ -71,12 +71,13 @@ window.addEventListener("DOMContentLoaded", (event) => {
                     <li class="nav-item"><a class="nav-link" href="/courses">Courses</a></li>
                     <li class="nav-item"><a class="nav-link" href="/generate">Generate a QR Code</a></li>
                     <li class="nav-item"><a class="nav-link" href="/display">Display attendance</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/upload">Upload attendance</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/requests">Notifications</a></li>
                     {% endblock %}
                 </ul>
                 <ul class="navbar-nav ml-auto mt-2">
-                    <li class="nav-item"> <a href="/requests" class="nav-link">Notifications</a></li>
-                    <li class="nav-item"> <a href="/attendance_request" class="nav-link">Attendance request</a></li>
+                    {% if session['role'] == 'student' %}
+                        <li class="nav-item"> <a href="/attendance_request" class="nav-link">Attendance request</a></li>
+                    {% endif %}
                     <li class="nav-item"><a class="nav-link" href="/password">Change Password</a></li>
                     <li class="nav-item"><a class="nav-link" href="/logout">Log Out</a></li>
                 </ul>

@@ -176,10 +176,10 @@ def password():
             # Generate new password hash
             hash = generate_password_hash(new)
             # TODO: reflect new user role system
-            if student_rows and not teacher_rows:
+            if session['role'] == 'student':
                 db.execute("UPDATE students SET hash = :hash WHERE id = :id",
                             hash=hash, id=session["user_id"])
-            elif teacher_rows and not student_rows:
+            elif session['role'] == 'staff' or session['role'] == 'admin':
                 db.execute("UPDATE staff SET hash = :hash WHERE id = :id",
                             hash=hash, id=session["user_id"])
             else:
@@ -332,6 +332,10 @@ def attendedtime():
 
     # Condition to display student data, 0 if there is no data to display. 1 if there is
 
+    if session['role'] != 'student':
+        flash("You are not a student!", 'error')
+        return redirect("/")
+
     # TODO: remove this attended variable, make the template show 'no courses' if rows is empty using {% empty %} tag
     attended = 0
 
@@ -364,6 +368,11 @@ def attendedtime():
 @login_required
 def attendedgroup():
     """Display classes that the student has attended for each course"""
+
+
+    if session['role'] != 'student':
+        flash("You are not a student!", 'error')
+        return redirect("/")
 
     # Condition to display student data
     attended = 0
@@ -893,14 +902,11 @@ def courses():
     """Display the courses that a teacher teaches"""
 
     # Get teacher's id
-    # TODO: store and retrieve this from cache
-    id_row = db.execute(
-        "SELECT id FROM staff WHERE id = :staff_id", staff_id=session["user_id"])
-
-    if not id_row:
+    #✅ TODO: store and retrieve this from cache
+    if session['role'] == 'student':
         flash("You are not a member of staff!", 'error')
         return redirect("/")
-    staff_id = id_row[0]["id"]
+    staff_id = session['user_id']
 
     message = "Your Courses"
 
@@ -942,6 +948,9 @@ def add():
     """Allow a teacher to add courses that he teaches"""
 
     if request.method == "GET":
+        if session['role'] == 'student':
+            flash("You are not a member of staff!", 'error')
+            return redirect("/")
         return render_template("add.html")
 
     else:
@@ -983,6 +992,9 @@ def remove():
     """Allow the teacher to remove a course that he/she may no longer teach"""
 
     if request.method == "GET":
+        if session['role'] == 'student':
+            flash("You are not a member of staff!", 'error')
+            return redirect("/")\
 
         # Get list of courses that the teacher teaches
         rows = db.execute(
@@ -1117,15 +1129,13 @@ def mark(course_id, matric, teacher_id):
         # TYPE 1
         if str(matric) == "0":
             # Check if attendance has been enabled for course through its state
-            state_row = db.execute(
-                "SELECT state from teachers WHERE course_id=:cid", cid=course_id)
-            if not state_row:
+            course_exists = existence_check('state', 'teachers', 'course_id', course_id)
+            if not course_exists:
                 flash("No teacher takes this course", "error")
-                return redirect("/")
-            state = state_row[0]["state"]
-            if int(state) == 0:
+            if int(course_exists[0]['state']) == 0:
                 message = "NOT COLLECTING ATTENDANCE FOR THIS CLASS YET! ❌"
                 return render_template("marked.html", message=message, state=state)
+            
 
 
             # Get student location and matric number
@@ -1282,6 +1292,10 @@ def generate():
 
 
     if request.method == "GET":
+        if session['role'] == 'student':
+            flash("You are not a member of staff!", 'error')
+            return redirect("/")
+
         venues = db.execute(
         "SELECT venue_id, name FROM venues"
         )
@@ -1369,6 +1383,10 @@ def display():
     """Display the attendance for a certain course"""
 
     if request.method == "GET":
+        if session['role'] == 'student':
+            flash("You are not a member of staff!", 'error')
+            return redirect("/")
+
         return render_template("display.html")
 
     else:
@@ -1543,6 +1561,10 @@ def upload():
     # app.config['UPLOAD_FOLDER'] = 'static/uploads'
 
     if request.method == "GET":
+        if session['role'] == 'student':
+            flash("You are not a member of staff!", 'error')
+            return redirect("/")
+
         return render_template("upload.html")
 
     else:
@@ -1634,6 +1656,10 @@ def upload():
 @ app.route("/requests", methods=["GET", "POST"])
 def requests():
     if request.method == "GET":
+        if session['role'] == 'student':
+            flash("You are not a member of staff!", 'error')
+            return redirect("/")
+            
         student_requests = db.execute(
                 "select student_id,requests.state,date,name,c.course,code,c.id as course_id,request_id from requests inner join teachers on teachers.course_id = requests.course inner join staff s on teachers.teacher_id = s.id inner join courses c on c.id = requests.course where teachers.teacher_id = :tid order by date desc",tid=session.get("user_id"))
         return render_template("requests.html", student_requests=student_requests)
@@ -1653,35 +1679,39 @@ def requests():
             return redirect('requests')
 
 
-    
 @ app.route("/attendance_request", methods=["GET", "POST"])
 def attendance_request():
     if request.method == "GET":
-        return render_template("attendance_request.html")
+        if session['role'] == 'student':
+            return render_template("attendance_request.html")
+        else: 
+            return apology("You do not have access to this page", 403)
     else:
         # Get the course_code from the input field
         course_code = request.form['course_code']
 
         # Execute the SELECT query to retrieve the course
-        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code LIKE course_code", course_code=course_code)
-        course = course[0]
-        # If the course was not found, flash an error message
-        if course is None:
-            flash('Error: course not found')
-            return redirect(url_for('attendance_request'))
-        
-        if course["state"] == 0:
-            flash(f'Error: attendance closed for {course_code}')
-        
-        else:
-            student_id = session.get("user_id")
-            course_id = course['id']
-            sql = 'INSERT INTO requests (student_id, course, state) VALUES (:student_id, :course_id, "posted")'
-            db.execute(sql,course_id=course_id,student_id=student_id)
-            flash("Attendance requests successfully sent.", "success")
-            return redirect("/")
-            
+        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id WHERE code LIKE :course_code", course_code=course_code)
 
+        # If the course was not found, flash an error message
+        if not course:
+            flash('Error: course not found', 'error')
+            return render_template("attendance_request.html")
+            
+        # course = course[0]
+
+        # Loop through all teachers that teach the course
+        for instance in course:
+            if int(instance['state']) == 1:
+                student_id = session.get("user_id")
+                course_id = instance['id']
+                sql = 'INSERT INTO requests (student_id, course, state) VALUES (:student_id, :course_id, "posted")'
+                db.execute(sql,course_id=course_id,student_id=student_id)
+                flash("Attendance requests successfully sent.", "success")
+                return redirect("/")
+        
+        flash(f'Error: attendance closed for {course_code}', 'error')
+        return render_template("attendance_request.html")
 
 
 def errorhandler(e):
@@ -1697,5 +1727,5 @@ for code in default_exceptions:
 
 # Run Flask
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=8000)
+    app.run(host='0.0.0.0', port=8000, debug=True)
 
