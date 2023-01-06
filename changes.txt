@@ -4,13 +4,19 @@
 ✅ - Student attendance mark request capability (in the event where they’re not able to sign)
 
 ❗️❗️❗️❗️Khalifa - test field validation for mark()
+✅ notification/request panel for staff or students
+✅ A request is universal to all lecturers taking the course - course = course[0] in attendance_request() -- find a way to specify which teacher's state to use
+✅ Naj did - ADD A condition that no lecturer takes the course
+✅ error class was omitted - why are errors not flashing
+✅ added 'exception' argument to validateForm.js - make matric in display() optional
+✅ fixed problem of students having access to staff dashboard
 
 ✅ - timestamps for attendance tables should be dropdown lists instead of horizontal instances
 
 - split database names using ('virtual columns'?)
 
 ⏳⏳⏳ Khalifa ⏳⏳⏳
-- client side input field Checks for all functions (DONE)
+✅ - client side input field Checks for all functions (DONE)
 - clean form input field names for more friendly alerts
 ❗️❗️❗️❗️ - remove server side input field checks
 
@@ -24,10 +30,12 @@ It would look like existence_check(coulmn, table, variable)
 ✅ - request for lecturer to accept attendance in case student is unable to mark on their own
 ✅ - this comes with a notification panel to the lecturere dashboard
 
-- Nice-to-have: for /displayed, the lecturer should be able to click on a student to view their individual attendance for that course
+✅✅- Nice-to-have: for /displayed, the lecturer should be able to click on a student to view their individual attendance for that course
 instead of having to go back to input their matric number
 
-- Work around Start/stop attendance functionality Database call
+✅ - Work around Start/stop attendance functionality Database call
+
+
 - Create 'users' table for authentication
 - Create trigger to automatically add users (staff or student) to the users table with their appropriate role
 
@@ -52,21 +60,21 @@ not really needed, only needed for admin access✅ - create helper function to d
 - in attendedtime.html and attendedgroup.html, use 'if attended' instead of 'if attended ==1'
 - in attendance html files, still display tables with one cell each 'No courses attended' instead of the no attendance message
 
-- merge attendedtime() and attendedgroup()
+🤔 - merge attendedtime() and attendedgroup()
 - try to use JS to convert attended time to attended group on client side instead of inside the code making two db calls
 
 - remove inserted()
 
-- remove if_admin()
+✅ - remove if_admin()
 
 - newstudent(), register(), new_staff(), etc make input field checks client side and use existence_check()
 
 - Under login(), implement registration_complete() function that detects if any field in the student table is empty
 
 - rewrite mark() to be just type 1
-- make radius a database variable
+✅ - make radius a database variable
 
-- break down display() into three/two functions;
+🤔 - break down display() into three/two functions;
     - only course
     - only matric
     - matric and course??
@@ -79,7 +87,6 @@ not really needed, only needed for admin access✅ - create helper function to d
 - Update layout.html, it currently says notifications but it should say 'request attendance' if the user type is student.
 
 - When the previous step is complete, 
-
 
     NAJ tweaks:
     * Request status for students
