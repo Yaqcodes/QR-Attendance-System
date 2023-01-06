@@ -1029,11 +1029,11 @@ def remove():
 def mark(course_id, matric, teacher_id):
     """Mark Attendance for a course
     type 1 -- general qr code with known course code, matric = 0
-    type 2 -- unique qr code unknown course code (i.e 0), known student
+    type 2 -- type 2 no longer marks for a unique course code but it marks from 'requests'.
+    Type 2 now returns 0 if the attendance request failed or 1 if it suceeded
     """
 
     # set time limit for which a student will be allowed to mark attendance again for the same class,
-    # a typical AUN Class lasts 105 minutes
     # TODO: store time_limit in database under variables ✅
     time_limit = COOKIE_TIMEOUT   # set_cookies.max_age takes seconds
 
@@ -1054,27 +1054,6 @@ def mark(course_id, matric, teacher_id):
         course_code = course_row[0]["code"]
         course_name = course_row[0]["course"]
 
-    # TODO: remove all code for type two
-
-    # Type 2
-    message = ""
-    if str(matric) != 0:
-        # get first name
-        sid = matric.upper()
-        sid = sid.replace("/", "")
-        name_row = db.execute(
-            "SELECT name FROM students WHERE id LIKE :sid", sid=sid)
-        if not name_row:
-            first_name = sid
-            message = "NOTE: Student not listed in database, see admin immediately to avoid losing attendance data"
-        else:
-            if not name_row[0]['name']:     # for demo, registered student with no name
-                first_name = sid
-            else:
-                names = name_row[0]["name"]
-                names = names.split()
-                first_name = names[1]
-
     if request.method == "GET":
 
         # TYPE 1
@@ -1094,22 +1073,11 @@ def mark(course_id, matric, teacher_id):
             return render_template("markattendance.html", code=course_code, matric=str(matric), cid=course_id,
                                    tid=teacher_id, name=first_name, course_name=course_name)
 
-        # TYPE 2
-        else:
-            course_code = ""
-            name_row = db.execute(
-                "SELECT name FROM students WHERE id LIKE :matric", matric=matric)
-            if not name_row:
-                flash("Student not found in database!", "error")
-                return redirect("/")
-            return render_template("markattendance.html", code=course_code, matric=str(matric), cid=course_id,
-                                   tid=session['user_id'], name=first_name)
+        # TYPE 2 never makes a 'GET' request because I am only ever calling it from requests.
 
     else:
         date = datetime.datetime.now()
         # Max allowable radius from venue in which students can mark attendance (meters)
-        # TODO: store RADIUS as a database variable instead ✅
-
         # get venue location
         class_location_row = db.execute("SELECT location from teachers where course_id = :cid AND teacher_id = :tid", cid=course_id, tid=teacher_id)[0]['location']
         class_location = class_location_row.split(", ")
@@ -1208,71 +1176,37 @@ def mark(course_id, matric, teacher_id):
             flash(f"Attendance Marked!", "success")
             return resp
 
-        # TODO: remove this portion of code
         else:
-            course_code = request.form.get("code")
-            # Get the id of the course to be added
-            course_row = db.execute(
-                "SELECT id FROM courses WHERE code LIKE :code", code=course_code)
-
-            # Ensure course exists
-            if not course_row:
-                flash("This course does not exist yet!", "error")
-                return redirect(f"/mark/0/{matric}/{teacher_id}")
-            cid = course_row[0]["id"]
             sid = (str(matric)).upper()
             sid = sid.replace("/", "")
 
-            # Check if attendance has been enables for course through its state
+            # Check if attendance has been enabled for course through its state
             state_row = db.execute(
-                "SELECT state from teachers WHERE course_id=:cid", cid=cid)
-            if not state_row:
-                flash("No teacher takes this course", "error")
-                return redirect("/")
+                "SELECT state from teachers WHERE course_id=:cid", cid=course_id)
             state = state_row[0]["state"]
-            if int(state) == 0:
-                message = "NOT COLLECTING ATTENDANCE FOR THIS CLASS YET! ❌"
-                return render_template("marked.html", message=message, state=state)
-
             # get first name
             name_row = db.execute(
-                "SELECT name FROM students WHERE id LIKE :matric", matric=matric.upper())
-            if not name_row:
-                first_name = sid
-                message = "NOTE: Student not listed in database, see admin immediately to avoid losing attendance data"
-            else:
-                # for demo, registered student with None name
-                if not name_row[0]['name']:
-                    first_name = sid
-                else:
-                    message = ""
-                    names = name_row[0]["name"]
-                    names = names.split()
-                    first_name = names[1]
+                "SELECT name FROM students WHERE id LIKE :matric", matric=matric)
 
             # prepare page response
-            resp = make_response(render_template("marked.html", course=course_code.upper(), name=first_name, message=message,
-                                                 state=state))
+            resp = make_response(redirect(url_for('requests')))
 
             # Check for double marking
-            doublemark = checkdoublemark(request.cookies, str(cid), sid)
+            doublemark = checkdoublemark(request.cookies, str(course_id), sid)
 
             if not doublemark:
                 resp.set_cookie(
-                    f"{cid}",
+                    f"{course_id}",
                     value=sid,
                     max_age=time_limit
                 )
 
                 db.execute("INSERT into attendance (student_id, course_id, time) VALUES (:sid, :cid, :time)",
-                           sid=sid, cid=cid, time=date)
+                           sid=sid, cid=course_id, time=date)
 
             else:
-                flash(doublemark[1], 'error')
-                return redirect(f"/mark/0/{sid}/{teacher_id}")
-
-            flash(f"Attendance Marked!", "success")
-            return resp
+                return 0
+            return 1
 
 
 @ app.route("/generate", methods=["GET", "POST"])
@@ -1635,7 +1569,7 @@ def upload():
 def requests():
     if request.method == "GET":
         student_requests = db.execute(
-                "select student_id,requests.state,date,name,c.course,code,c.id as course_id,request_id from requests inner join teachers on teachers.course_id = requests.course inner join staff s on teachers.teacher_id = s.id inner join courses c on c.id = requests.course where teachers.teacher_id = :tid order by date desc",tid=session.get("user_id"))
+                "select student_id,requests.state,date,st.name,c.course,code,c.id as course_id,request_id from requests inner join teachers on teachers.course_id = requests.course inner join staff s on teachers.teacher_id = s.id inner join courses c on c.id = requests.course inner join students st on st.id = requests.student_id where teachers.teacher_id = :tid order by date desc",tid=session.get("user_id"))
         return render_template("requests.html", student_requests=student_requests)
     else:
         state = request.form.get("state")
@@ -1643,9 +1577,11 @@ def requests():
         student_id = request.form.get("student_id")
         course_id = request.form.get("course_id")
         if state == "accepted":
-            db.execute("UPDATE requests set state = :state where request_id = :request_id", state=state,request_id=request_id)
-            db.execute("INSERT INTO attendance (student_id, course_id,time) VALUES (:student_id,:course_id,:time)", student_id=student_id,course_id=course_id,time=datetime.datetime.now())
-            flash('Attendance request accepted', 'success')
+            if mark(matric=student_id,course_id=course_id,teacher_id=session.get('user_id')):
+                flash(f"Attendance request accepted!", "success")
+                db.execute("UPDATE requests set state = :state where request_id = :request_id", state=state,request_id=request_id)
+            else:
+                flash('Attendance has already been marked for this student', 'error')
             return redirect('requests')
         else:
             flash('Attendance request rejected', 'error')
@@ -1663,15 +1599,16 @@ def attendance_request():
         course_code = request.form['course_code']
 
         # Execute the SELECT query to retrieve the course
-        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code LIKE course_code", course_code=course_code)
-        course = course[0]
+        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code LIKE :course_code", course_code=course_code)
+        course = course[0] if course else None
         # If the course was not found, flash an error message
         if course is None:
-            flash('Error: course not found')
-            return redirect(url_for('attendance_request'))
+            flash("Error: course not found", "error")
+            return render_template('attendance_request.html')
         
         if course["state"] == 0:
-            flash(f'Error: attendance closed for {course_code}')
+            flash(f'Error: attendance closed for {course_code}', 'error')
+            return redirect(url_for('attendance_request'))
         
         else:
             student_id = session.get("user_id")
