@@ -92,3 +92,7 @@ not really needed, only needed for admin access✅ - create helper function to d
     * flash for pending requests for lecturers
     * ensure no double marking from accepting various requests ✅
     * 
+
+    06/01/2023
+    * ❗️❗️❗️❗️ add custom reason column to student attendance request with charcter limit (enforced using javascript)
+    
