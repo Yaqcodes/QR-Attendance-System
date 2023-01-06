@@ -1619,7 +1619,10 @@ def requests():
 def attendance_request():
     if request.method == "GET":
         if session['role'] == 'student':
-            return render_template("attendance_request.html")
+            all_requests = db.execute("SELECT code,r.state from requests r inner join courses co on co.id=r.course where student_id = :sid"
+            , sid=session.get('user_id'))
+
+            return render_template("attendance_request.html", all_requests=all_requests)
         else: 
             return apology("You do not have access to this page", 403)
     else:
@@ -1646,28 +1649,6 @@ def attendance_request():
             flash("Attendance requests successfully sent.", "success")
             return redirect("/")
             
-        course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id WHERE code LIKE :course_code", course_code=course_code)
-
-        # If the course was not found, flash an error message
-        if not course:
-            flash('Error: course not found', 'error')
-            return render_template("attendance_request.html")
-            
-        # course = course[0]
-
-        # Loop through all teachers that teach the course
-        for instance in course:
-            if int(instance['state']) == 1:
-                student_id = session.get("user_id")
-                course_id = instance['id']
-                sql = 'INSERT INTO requests (student_id, course, state) VALUES (:student_id, :course_id, "posted")'
-                db.execute(sql,course_id=course_id,student_id=student_id)
-                flash("Attendance requests successfully sent.", "success")
-                return redirect("/")
-        
-        flash(f'Error: attendance closed for {course_code}', 'error')
-        return render_template("attendance_request.html")
-
 
 def errorhandler(e):
     """Handle error"""

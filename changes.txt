@@ -84,12 +84,11 @@ not really needed, only needed for admin access✅ - create helper function to d
     - matric provided
     - no matric provided
 
-- Update layout.html, it currently says notifications but it should say 'request attendance' if the user type is student.
+- Update layout.html, it currently says notifications but it should say 'request attendance' if the user type is student.✅
 
-- When the previous step is complete, 
 
     NAJ tweaks:
-    * Request status for students
+    * Request status for students ✅
     * flash for pending requests for lecturers
-    * ensure no double marking from accepting various requests
+    * ensure no double marking from accepting various requests ✅
     * 

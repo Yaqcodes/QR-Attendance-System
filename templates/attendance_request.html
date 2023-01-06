@@ -8,15 +8,66 @@ Request Attendance
 {% endblock %}
 
 {% block main %}
-<div class="container d-flex align-items-center justify-content-center mb-5">
-    <form action="" method="post">
-        <div class="input-group mb-3">
-             <input type="text" name="course_code" class="form-control" placeholder="Course code" aria-label="Username" aria-describedby="basic-addon1">
+<div class="container">
+  <div class="header row mb-3">
+    <h3 class="col"> Attendance requests</h3>
+    <!-- Button trigger modal -->
+    <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+      New
+    </button>
+
+    <!-- Modal -->
+    <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+      aria-labelledby="staticBackdropLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title fs-5 text-muted" id="staticBackdropLabel">Enter course code</h4>
           </div>
-          <div>
-            <button class="btn btn-outline-primary" type="submit">Submit</button>
+          <div class="modal-body">
+            <form action="" method="post" id="form" class="form">
+              <div class="input-group mb-3">
+                <input type="text" name="course_code" class="form-control" placeholder="Course code" aria-label="Username"
+                  aria-describedby="basic-addon1">
+              </div>
+              <div>
+                <button class="btn btn-outline-primary" type="submit">Submit</button>
+              </div>
+            </form>
           </div>
-          
-    </form>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">Course code </th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for request in all_requests %}
+      <tr>
+        <th scope="row">{{ loop.index }}</th>
+        <td>{{request["code"]}} </td>
+        <td>{{request["state"]}} </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="3">No requests made </td>
+      </tr>
+      {% endfor %}
+
+
+    </tbody>
+  </table>
+
 </div>
+
 {% endblock %}
