@@ -1089,13 +1089,13 @@ def mark(course_id, matric, teacher_id):
 
     else:
         date = datetime.datetime.now()
-        # Max allowable radius from venue in which students can mark attendance (meters)
-        # get venue location
-        class_location_row = db.execute("SELECT location from teachers where course_id = :cid AND teacher_id = :tid", cid=course_id, tid=teacher_id)[0]['location']
-        class_location = class_location_row.split(", ")
 
         # TYPE 1
         if str(matric) == "0":
+        # Max allowable radius from venue in which students can mark attendance (meters)
+        # get venue location
+            class_location_row = db.execute("SELECT location from teachers where course_id = :cid AND teacher_id = :tid", cid=course_id, tid=teacher_id)[0]['location']
+            class_location = class_location_row.split(", ")
             # Check if attendance has been enabled for course through its state
             course_exists = existence_check('state', 'teachers', 'course_id', course_id)
             if not course_exists:
@@ -1627,7 +1627,6 @@ def attendance_request():
         course_code = request.form['course_code']
 
         # Execute the SELECT query to retrieve the course
-<<<<<<< HEAD
         course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code LIKE :course_code", course_code=course_code)
         course = course[0] if course else None
         # If the course was not found, flash an error message
@@ -1647,9 +1646,7 @@ def attendance_request():
             flash("Attendance requests successfully sent.", "success")
             return redirect("/")
             
-=======
         course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id WHERE code LIKE :course_code", course_code=course_code)
->>>>>>> ad4cfdfb1cf319011595327b3c6c5b85ee9a5694
 
         # If the course was not found, flash an error message
         if not course:
