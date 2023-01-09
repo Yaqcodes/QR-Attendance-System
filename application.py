@@ -1595,7 +1595,8 @@ def requests():
             return redirect("/")
             
         student_requests = db.execute(
-                "select student_id,requests.state,date,st.name,c.course,code,c.id as course_id,request_id from requests inner join teachers on teachers.course_id = requests.course inner join staff s on teachers.teacher_id = s.id inner join courses c on c.id = requests.course inner join students st on st.id = requests.student_id where teachers.teacher_id = :tid order by date desc",tid=session.get("user_id"))
+                "select student_id,requests.state,date,st.name,c.course,code,c.id as course_id,request_id,reason from requests inner join teachers on teachers.course_id = requests.course inner join staff s on teachers.teacher_id = s.id inner join courses c on c.id = requests.course inner join students st on st.id = requests.student_id where teachers.teacher_id = :tid order by date desc",tid=session.get("user_id"))
+        print(student_requests)
         return render_template("requests.html", student_requests=student_requests)
     else:
         state = request.form.get("state")
@@ -1626,8 +1627,9 @@ def attendance_request():
         else: 
             return apology("You do not have access to this page", 403)
     else:
-        # Get the course_code from the input field
+        # Get the course_code and reason from the input field
         course_code = request.form['course_code']
+        reason = request.form['reason']
 
         # Execute the SELECT query to retrieve the course
         course = db.execute("SELECT c.id,t.state FROM courses c inner join teachers t on c.id = t.course_id  WHERE code LIKE :course_code", course_code=course_code)
@@ -1644,8 +1646,8 @@ def attendance_request():
         else:
             student_id = session.get("user_id")
             course_id = course['id']
-            sql = 'INSERT INTO requests (student_id, course, state) VALUES (:student_id, :course_id, "posted")'
-            db.execute(sql,course_id=course_id,student_id=student_id)
+            sql = 'INSERT INTO requests (student_id, course, state,reason) VALUES (:student_id, :course_id, "posted",:reason)'
+            db.execute(sql,course_id=course_id,student_id=student_id,reason=reason)
             flash("Attendance requests successfully sent.", "success")
             return redirect("/")
             

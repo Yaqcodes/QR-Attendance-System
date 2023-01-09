@@ -10,6 +10,7 @@
                 <th scope="col">Student name</th>
                 <th scope="col">Course</th>
                 <th scope="col">Date/Time</th>
+                <th scope="col">Reason</th>
                 <th scope="col">Action</th>
             </tr>
         </thead>
@@ -22,6 +23,8 @@
                 <td> {{ row["name"] }}  </td>
                 <td> {{ row["course"] }} </td>
                 <td> {{ row["date"] }} </td>
+                <td> {{ row["reason"] }} </td>
+
                 <td>
                     <div class="d-flex flex-row">
                         {% if row["state"] == "posted" %}
@@ -29,14 +32,17 @@
                                 <input type="number" name="request_id" value="{{ row["request_id"] }}" hidden>
                                 <input type="text" name="student_id" value="{{ row["student_id"] }}" hidden>
                                 <input type="number" name="course_id" value="{{ row["course_id"] }}" hidden>
-                                <button class="btn btn-primary me-3" name="state" value="accepted"><i class="fa-solid fa-check me-1"></i></button>
-                                <button class="btn btn-danger" name="state" value="rejected"><i class="fa-solid fa-cancel me-1"></i></button>
+                                <div class="d-flex">
+                                    <button class="btn btn-primary me-3" name="state" value="accepted"><i class="fa-solid fa-check me-1"></i></button>
+                                    <button class="btn btn-danger" name="state" value="rejected"><i class="fa-solid fa-cancel me-1"></i></button>
+                                </div>
                             </form>
                         {% else %}
-                            <span class="text-muted"> {{ row["state"] }} </span>
+                            <span class="{%if row['state'] == 'rejected'%}  text-danger {% else %} text-success {% endif %}"> {{ row["state"] }} </span>
                         {% endif %}    
                     </div>
                 </td>
+
             </tr>
             {% else %}
                 <tr class="text-muted"> <td colspan="6"> No Notifications</td></tr>

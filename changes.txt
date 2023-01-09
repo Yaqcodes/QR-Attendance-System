@@ -71,7 +71,7 @@ not really needed, only needed for admin access✅ - create helper function to d
 
 - Under login(), implement registration_complete() function that detects if any field in the student table is empty
 
-- rewrite mark() to be just type 1
+- rewrite mark() to be just type 1 ✅
 ✅ - make radius a database variable
 
 🤔 - break down display() into three/two functions;
@@ -94,5 +94,5 @@ not really needed, only needed for admin access✅ - create helper function to d
     * 
 
     06/01/2023
-    * ❗️❗️❗️❗️ add custom reason column to student attendance request with charcter limit (enforced using javascript)
+    * ❗️❗️❗️❗️ add custom reason column to student attendance request with charcter limit (enforced using javascript) ✅
     
