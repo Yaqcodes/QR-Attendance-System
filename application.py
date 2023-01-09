@@ -87,24 +87,23 @@ domain = "yaqcodes.pythonanywhere.com"
 def index():
     # TODO: change this to work with a users table
     # Make sure to store the role in session
-    rows = db.execute("SELECT id FROM students WHERE id = :sid",
-                      sid=session["user_id"])
-    if not rows:
-        rows = db.execute(
-            "SELECT id FROM staff WHERE id = :tid", tid=session["user_id"])
-        if not rows:
-            return redirect("/login")
-        else:
-            return redirect("/courses")
-    else:
+    rows = db.execute("SELECT user_id,role FROM users WHERE user_id = :user_id",
+                      user_id=session["user_id"])
+    session['role'] = rows[0]['role']
+    if rows[0]['role'] == 'student':
         return redirect("/attendedgroup")
+    elif rows[0]['role'] == 'staff':
+        return redirect("/courses")
+    else:
+        return redirect("/login")
+        
 
 
 @app.route("/admin")
 @login_required
 def admin():
     """Display admin functions"""
-    # TODO: alter admin sql to work with new users db table
+    # TODO: alter admin sql to work with new users db table: 
     
     if session["role"] == 'admin':
         return render_template("admin.html")
@@ -1667,3 +1666,6 @@ for code in default_exceptions:
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=8000, debug=True)
 
+
+# Insert into database using values from another table (SQLite) - Python 
+# https://stackoverflow.com/questions/10558138/insert-into-database-using-values-from-another-table-sqlite-python
