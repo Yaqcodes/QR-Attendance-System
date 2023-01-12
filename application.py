@@ -1619,7 +1619,7 @@ def requests():
 def attendance_request():
     if request.method == "GET":
         if session['role'] == 'student':
-            all_requests = db.execute("SELECT code,r.state from requests r inner join courses co on co.id=r.course where student_id = :sid"
+            all_requests = db.execute("SELECT code,r.state from requests r inner join courses co on co.id=r.course where student_id = :sid ORDER BY date DESC"
             , sid=session.get('user_id'))
 
             return render_template("attendance_request.html", all_requests=all_requests)
