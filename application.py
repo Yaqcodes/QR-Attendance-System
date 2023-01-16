@@ -421,15 +421,6 @@ def attendedgroup():
                            first=first, times=times)
 
 
-@app.route("/admin/inserted")
-@login_required
-def inserted():
-    """Display results of student data insertion"""
-
-    return redirect("/insert")
-
-
-
 @app.route("/admin/insert", methods=["GET", "POST"])
 @login_required
 def insert():
@@ -1292,22 +1283,6 @@ def generate():
                    l=location, tid=session["user_id"], cid=course_id)
 
         return render_template("qr.html", path=passed_path, course_id=course_id, teacher_id=session["user_id"], matric=0, url=link)
-
-
-@ app.route("/qr", methods=["GET", "POST"])
-@ login_required
-def qr():
-    """Display the generated QR code with an option to download"""
-
-    return redirect("/generate")
-
-
-@ app.route("/displayed", methods=["GET", "POST"])
-@ login_required
-def displayed():
-    """Display the attendance for a certain course"""
-
-    return redirect("/display")
 
 
 @ app.route("/display", methods=["GET", "POST"])

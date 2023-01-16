@@ -5,7 +5,7 @@
 
 ❗️❗️❗️❗️Khalifa - test field validation for mark()
 ✅ notification/request panel for staff or students
-✅ A request is universal to all lecturers taking the course - course = course[0] in attendance_request() -- find a way to specify which teacher's state to use
+🤔✅ A request is universal to all lecturers taking the course - course = course[0] in attendance_request() -- find a way to specify which teacher's state to use
 ✅ Naj did - ADD A condition that no lecturer takes the course
 ✅ error class was omitted - why are errors not flashing
 ✅ added 'exception' argument to validateForm.js - make matric in display() optional
@@ -55,22 +55,22 @@ not really needed, only needed for admin access✅ - create helper function to d
 - REDO MAIL SENDING USING USER SYSTEM
 
 ✅ - attendedgroup() and display() dropdown list to display times for each course
-- make times friendly with .csv download
+✅ - make times friendly with .csv download
 - remove attended variable
 
-- in attendedtime.html and attendedgroup.html, use 'if attended' instead of 'if attended ==1'
+✅ - in attendedtime.html and attendedgroup.html, use 'if attended' instead of 'if attended ==1'
 - in attendance html files, still display tables with one cell each 'No courses attended' instead of the no attendance message
 
 🤔 - merge attendedtime() and attendedgroup()
 - try to use JS to convert attended time to attended group on client side instead of inside the code making two db calls
 
-- remove inserted()
+- remove inserted(), qr(), displayed() ✅
 
 ✅ - remove if_admin()
 
 - newstudent(), register(), new_staff(), etc make input field checks client side and use existence_check()
 
-- Under login(), implement registration_complete() function that detects if any field in the student table is empty
+❗️❗️❗️❗️ - Under login(), implement registration_complete() function that detects if any field in the student table is empty
 
 - rewrite mark() to be just type 1 ✅
 ✅ - make radius a database variable
@@ -92,8 +92,12 @@ not really needed, only needed for admin access✅ - create helper function to d
     * Request status for students ✅
     * ❗️❗️❗️❗️ flash for pending requests for lecturers
     * ensure no double marking from accepting various requests ✅
-    * 
 
     06/01/2023
     * ❗️❗️❗️❗️ add custom reason column to student attendance request with charcter limit (enforced using javascript) ✅
+
+    16/01/2023
+    * ❗️❗️❗️❗️ include inputValidator.js on all html files with input fields and/or forms e.g generate.html
+    * ❗️❗️❗️❗️ Move admin table to users table and replace every usage of admin in code (note: also used in helpers.py)
+    * ❗️❗️❗️❗️ create registration_complete() function
     
