@@ -2,6 +2,7 @@
 
 {% block script %}
 <script src="../static/validateForm.js"></script>
+<script defer src="{{ url_for('static', filename='inputValidator.js') }}"></script>
 {% endblock %} 
 
 {% block title %}
@@ -18,9 +19,9 @@ Mark Attendance
 <br>
 <form action="/mark/{{cid}}/{{matric}}/{{tid}}" method="post" name="markForm" onsubmit="return validateForm('markForm')">
     <div class="form-group">
-        <input autofocus="" class="form-control" name="matric" placeholder="Matric No." type="text">
+        <input autofocus class="form-control validated-input" name="matric" placeholder="Matric Number" data-pattern="(\d{2})\/(ENG|MHS|SMS|SCI|LAW)(\d{2})\/(\d{3})" data-target="disabled-button" type="text">
     </div>
-    <button class="btn btn-success" type="submit">Mark Attendance</button>
+    <button class="btn btn-success disabled-button" type="submit" disabled title="Please enter a valid ID">Mark Attendance</button>
     <br><br><br>
     <div class="form-group locationbody" id="locationbody">
         <label>Your Location: </label>

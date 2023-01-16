@@ -1595,7 +1595,7 @@ def requests():
             
         student_requests = db.execute(
                 "select student_id,requests.state,date,st.name,c.course,code,c.id as course_id,request_id,reason from requests inner join teachers on teachers.course_id = requests.course inner join staff s on teachers.teacher_id = s.id inner join courses c on c.id = requests.course inner join students st on st.id = requests.student_id where teachers.teacher_id = :tid order by date desc",tid=session.get("user_id"))
-        print(student_requests)
+        # print(student_requests)
         return render_template("requests.html", student_requests=student_requests)
     else:
         state = request.form.get("state")
@@ -1664,7 +1664,7 @@ for code in default_exceptions:
 
 # Run Flask
 if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=8000, debug=True)
+    app.run(port=5000, debug=True)
 
 
 # Insert into database using values from another table (SQLite) - Python 
