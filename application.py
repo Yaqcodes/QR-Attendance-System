@@ -94,6 +94,8 @@ def index():
         return redirect("/attendedgroup")
     elif rows[0]['role'] == 'staff':
         return redirect("/courses")
+    elif rows[0]['role'] == 'admin':
+        return redirect("/admin")
     else:
         return redirect("/login")
         
@@ -913,6 +915,12 @@ def courses():
 
     length = len(rows)
 
+    if existence_check('*', 'requests', 'state', 'posted'):
+        flash('You have unread requests, please check your notifications', 'primary')
+        session['notifications'] = True
+    else:
+        session['notifications'] = False
+
     return render_template("courses.html", rows=rows, message=message, length=length)
 
 
@@ -1611,7 +1619,7 @@ def attendance_request():
         # If the course was not found, flash an error message
         if course is None:
             flash("Error: course not found", "error")
-            return render_template('attendance_request.html')
+            return redirect(url_for('attendance_request'))
         
         if course["state"] == 0:
             flash(f'Error: attendance closed for {course_code}', 'error')
