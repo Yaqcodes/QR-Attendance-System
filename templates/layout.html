@@ -62,7 +62,7 @@
                     <li class="nav-item"><a class="nav-link" href="/courses">Courses</a></li>
                     <li class="nav-item"><a class="nav-link" href="/generate">Generate a QR Code</a></li>
                     <li class="nav-item"><a class="nav-link" href="/display">Display attendance</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/requests">Notifications</a></li>
+                    <li class="nav-item"><a class="nav-link {%if session['notifications'] == True%} font-weight-bold text-danger {% endif %}" href="/requests">Notifications</a></li>
                     {% endblock %}
                 </ul>
                 <ul class="navbar-nav ml-auto mt-2">

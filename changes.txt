@@ -89,11 +89,11 @@ not really needed, only needed for admin access✅ - create helper function to d
 
     NAJ tweaks:
     * Request status for students ✅
-    * flash for pending requests for lecturers ✅
+    * ❗️❗️❗️❗️ flash for pending requests for lecturers
     * ensure no double marking from accepting various requests ✅
 
     06/01/2023
-    * add custom reason column to student attendance request with charcter limit (enforced using javascript) ✅
+    * ❗️❗️❗️❗️ add custom reason column to student attendance request with charcter limit (enforced using javascript) ✅
 
     16/01/2023
     * include inputValidator.js on all html files with input fields and/or forms e.g generate.html ✅
