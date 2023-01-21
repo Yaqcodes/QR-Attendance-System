@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block script %}
-<script src="../static/validateForm.js"></script>
+<script defer src="{{ url_for('static', filename='inputValidator.js') }}"></script>
 {% endblock %} 
 
 {% block title %}
@@ -19,13 +19,13 @@ Generate QR
         <p class="warning">*Note that High accuracy (less than 20m) is required*</p>
     </div>
     <div class="form-group">
-        <input class="form-control" name="code" placeholder="Course Code" type="text">
+        <input class="form-control validated-input" name="code" placeholder="Course Code" required type="text" data-pattern="[a-zA-Z]{3}\s\d\d\d" data-target="disabled-button">
     </div>
     <div class="form-group">
-        <input class="form-control" name="class" placeholder="Class number" type="number" min="1">
+        <input class="form-control" name="class" placeholder="Class number" type="number" min="1" required>
     </div>
     <div class="form-group">
-        <select name="venue" id="venue" onchange="showHideLocation()">
+        <select name="venue" id="venue" onchange="showHideLocation()" required>
             <option value="0">Select Venue</option>
             <option value="1000">My location</option>
             {% for row in venues %}
@@ -33,7 +33,7 @@ Generate QR
             {% endfor %}
         </select>
     </div>
-    <button class="btn btn-success" type="submit">Generate QR</button>
+    <button class="btn btn-success disabled-button" type="submit">Generate QR</button>
 </form>
 
 

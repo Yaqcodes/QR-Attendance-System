@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block script %}
-<script src="../static/validateForm.js"></script>
+<script defer src="{{ url_for('static', filename='inputValidator.js') }}"></script>
 {% endblock %} 
 
 {% block title %}
@@ -11,13 +11,13 @@ View Course Attendance
 {% block main %}
 <form action="/display" method="post" name="myForm">
     <div class="form-group">
-        <input class="form-control" name="code" placeholder="Course Code" type="text">
+        <input class="form-control validated-input" name="code" placeholder="Course Code" required data-pattern="[a-zA-Z]{3}\s\d\d\d" data-target="disabled-button"  type="text">
     </div>
     <div>
-        <input class="form-control" name="matric" placeholder="Matric Number (optional)" type="text" autocomplete="off">
+        <input class="form-control validated-input" name="matric" placeholder="Matric Number (optional)" type="text" autocomplete="off" data-pattern="^$|(\d{2})\/(ENG|MHS|SMS|SCI|LAW)(\d{2})\/(\d{3})" data-target="disabled-button">
     </div><br>
     <div>
-        <button class="btn btn-success" type="submit">Display attendance</button>
+        <button class="btn btn-success disabled-button" type="submit">Display attendance</button>
     </div>
 </form>
 {% endblock %}

@@ -37,8 +37,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.3/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.3/js/bootstrap.min.js"></script>
     <script src="{{ url_for('static', filename='flash.js') }}"></script>
-
-
+    <script defer src="{{ url_for('static', filename='notifications.js') }}"></script>
     {% block script %}{% endblock %}
 
     <title>QR Attendance: {% block title %}{% endblock %}</title>
@@ -76,6 +75,9 @@
                 {% endif %}
             </div>
         </nav>
+            <div class="notification alert alert-warning text-center" role="alert">
+               You have unread notifications. <a href="/requests" class="alert-link">Click here to view them.</a>
+              </div>
     </div>
 
     <!-- Flash messages -->
@@ -125,6 +127,7 @@
         Class attendance web app by <a href="https://github.com/Yaqcodes">Khalifa
             Shu'aib</a>
     </footer>
+
 
 </body>
 

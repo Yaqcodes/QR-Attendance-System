@@ -1308,7 +1308,7 @@ def display():
 
         # Display all student attendance (admin access only)
         # TODO: check cached data
-        admin = db.execute("SELECT id FROM admin WHERE id = :id",
+        admin = db.execute("SELECT user_id FROM users WHERE user = :id and role='admin' ",
                            id=session["user_id"])
 
         # MATRIC NUMBER FORMAT CHECK -- USE REGULAR EXPRESSIONS
@@ -1625,6 +1625,13 @@ def attendance_request():
             flash("Attendance requests successfully sent.", "success")
             return redirect("/")
             
+@app.route('/get_notifications', methods=['GET'])
+def get_notifications():
+    if session['role'] in ['staff','admin']:
+        notifications = db.execute("SELECT * from requests where state = 'posted'")
+        return jsonify(notifications)
+    else:
+        return jsonify([])
 
 def errorhandler(e):
     """Handle error"""

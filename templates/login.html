@@ -19,10 +19,10 @@ Log In
 {% block main %}
 <form action="/login" method="post" name="myForm" onsubmit="return validateForm('myForm')">
     <div class="form-group">
-        <input autofocus class="form-control validated-input" name="matric"  placeholder="Matric Number" data-pattern="(\d{2})\/(ENG|MHS|SMS|SCI|LAW)(\d{2})\/(\d{3})" data-target="disabled-button" type="text">
+        <input autofocus class="form-control validated-input" name="matric"  placeholder="Matric Number" data-pattern="(\d{2})\/(ENG|MHS|SMS|SCI|LAW)(\d{2})\/(\d{3})" data-target="disabled-button" required type="text">
     </div>
     <div class="form-group">
-        <input class="form-control validated-input" name="password" placeholder="Password" type="password" data-pattern="\w+" data-target="disabled-button" >
+        <input class="form-control validated-input" name="password" placeholder="Password" type="password" data-pattern=".+" required data-target="disabled-button" >
     </div>
     <button class="btn btn-success disabled-button" type="submit" disabled title="Please enter a valid  ID">Log In</button>
 </form>

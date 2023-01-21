@@ -20,6 +20,7 @@ inputFields.map((input) => {
     const pattern = new RegExp(input.dataset.pattern, 'i');
     const currentAttributes = input.getAttribute('class');
     const disabledButton = document.querySelector(`.${input.dataset.target}`);
+
     ['focusout', 'keyup'].map((event) => {
     input.addEventListener(event, validator );
     function validator()  {
@@ -39,3 +40,4 @@ inputFields.map((input) => {
     
     }});
 })
+

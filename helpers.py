@@ -194,7 +194,7 @@ def existence_check(item, table, condition_name, condition_value):
 def is_admin(user_id):
     # determine whether a user has admin access
     # TODO: rewrite this to use cached data instead of making sql statements ✅
-    admin = db.execute("SELECT id FROM admin WHERE id = :id",
+    admin = db.execute("SELECT user_id FROM users WHERE user_id = :id and role='admin' ",
                        id=user_id)
 
     if len(admin) == 0:
