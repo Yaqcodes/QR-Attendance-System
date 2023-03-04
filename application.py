@@ -916,7 +916,7 @@ def courses():
     length = len(rows)
 
     if existence_check('*', 'requests', 'state', 'posted'):
-        flash('You have unread requests, please check your notifications', 'primary')
+        # flash('You have unread requests, please check your notifications', 'primary')
         session['notifications'] = True
     else:
         session['notifications'] = False
@@ -1092,18 +1092,16 @@ def mark(course_id, matric, teacher_id):
         if str(matric) == "0":
         # Max allowable radius from venue in which students can mark attendance (meters)
         # get venue location
-            class_location_row = db.execute("SELECT location from teachers where course_id = :cid AND teacher_id = :tid", cid=course_id, tid=teacher_id)[0]['location']
-            class_location = class_location_row.split(", ")
+            class_details = db.execute("SELECT state, location from teachers where course_id = :cid AND teacher_id = :tid", cid=course_id, tid=teacher_id)
+            class_location = class_details[0]['location'].split(", ")
+            class_state = int(class_details[0]['state'])
             # Check if attendance has been enabled for course through its state
-            course_exists = existence_check('state', 'teachers', 'course_id', course_id)
-            if not course_exists:
+            if not class_details:
                 flash("No teacher takes this course", "error")
-            if int(course_exists[0]['state']) == 0:
+            if class_state == 0:
                 message = "NOT COLLECTING ATTENDANCE FOR THIS CLASS YET! ❌"
-                return render_template("marked.html", message=message, state=state)
+                return render_template("marked.html", message=message, state=class_state)
             
-
-
             # Get student location and matric number
             sid = request.form.get("matric")
             student_location = request.form.get('location')
@@ -1315,9 +1313,6 @@ def display():
         subdata = dict()
 
         # Display all student attendance (admin access only)
-        # TODO: check cached data
-        admin = db.execute("SELECT user_id FROM users WHERE user = :id and role='admin' ",
-                           id=session["user_id"])
 
         # MATRIC NUMBER FORMAT CHECK -- USE REGULAR EXPRESSIONS
         # Ensure format of matric is correct if enetered at all
@@ -1329,7 +1324,7 @@ def display():
         code = code.upper()
 
         if not code:
-            if not admin:
+            if session['role'] != 'admin':
                 flash("Enter a course code", "error")
                 return render_template("display.html")
 

@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block script %}
-<script defer src="{{ url_for('static', filename='inputValidator.js') }}"></script>
+<script src="../static/validateForm.js"></script>
 {% endblock %} 
 
 {% block title %}
@@ -12,9 +12,9 @@ Add Course
 <form action="/courses/add" method="post" name="myForm" onsubmit="return validateForm('myForm')">
     <span class="warning">*Course Code format: "ENG ###"</span>
     <div class="form-group">
-        <input class="form-control validated-input" name="code" placeholder="Course Code" type=""  data-pattern="[a-zA-Z]{3}\s\d\d\d" data-target="disabled-button" required>
+        <input class="form-control" name="code" placeholder="Course Code" type="">
     </div>
-    <button class="btn btn-success disabled-button" type="submit" disabled>Add Course</button>
+    <button class="btn btn-success" type="submit">Add Course</button>
 </form>
 
 {% endblock %}
