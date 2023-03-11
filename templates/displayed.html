@@ -66,19 +66,19 @@
             {% endfor %}
 
             <td>
-            <div class="dropdown">
-                <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    View Attendance
-                </button>
-                <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
-                    {% for n in range(2,(2+subdata[student]["courses"][course][0])) %}
-                    {% if n != 2 %}
-                    <div class="dropdown-divider"></div>
-                    {% endif %}
-                    <option value="{{ subdata[student]['courses'][course][n] }}">{{ subdata[student]["courses"][course][n] }}</option>
-                    {% endfor %}
+                <div class="dropdown">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        View Attendance
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
+                        {% for n in range(2,(2+subdata[student]["courses"][course][0])) %}
+                        {% if n != 2 %}
+                        <div class="dropdown-divider"></div>
+                        {% endif %}
+                        <option value="{{ subdata[student]['courses'][course][n] }}">{{ subdata[student]["courses"][course][n] }}</option>
+                        {% endfor %}
+                    </div>
                 </div>
-            </div>
             </td>
             {% endif %}
 

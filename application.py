@@ -30,6 +30,8 @@ import socket
 # Configure application
 app = Flask(__name__)
 
+# application = app
+
 # Ensure templates are auto-reloaded
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 socket.gethostbyname("")
@@ -57,12 +59,14 @@ Session(app)
 app = Flask(__name__)
 app.config['SECRET_KEY'] = '5791628bb0b13ce0c676dfde280ba245'
 bcrypt = Bcrypt(app)
-app.config['MAIL_SERVER'] = 'smtp.googlemail.com'
-app.config['MAIL_PORT'] = 587
+'''app.config['MAIL_SERVER'] = 'smtp.googlemail.com'
+app.config['MAIL_PORT'] = 587'''
+app.config['MAIL_SERVER'] = 'mail.abuadqrattendance.online'
+app.config['MAIL_PORT'] = 465
 app.config['MAIL_USE_TLS'] = True
 app.config['MAIL_USERNAME'] = os.environ.get('EMAIL_USER')
 app.config['MAIL_PASSWORD'] = os.environ.get('EMAIL_PASS')
-mail = Mail(app)
+# mail = Mail(app)
 
 # Configure CS50 Library to use SQLite database
 #webver db = SQL("sqlite:///abuad-qr-attendance/attendance.db")
@@ -79,7 +83,8 @@ RADIUS = int(db.execute('SELECT value FROM variables WHERE name = :name', name='
 COOKIE_TIMEOUT = int(db.execute('SELECT value FROM variables WHERE name = :name', name='cookie_timeout')[0]['value'])
 
 # domain of website
-domain = "yaqcodes.pythonanywhere.com"
+# domain = "yaqcodes.pythonanywhere.com"
+domain = "abuadqrattendance.online"
 
 
 @app.route("/")
@@ -97,7 +102,8 @@ def index():
     elif rows[0]['role'] == 'admin':
         return redirect("/admin")
     else:
-        return redirect("/login")
+        # return redirect("/login")
+        return "<p>Khalifa, Let's go</p>"
         
 
 
@@ -299,11 +305,17 @@ def send_reset_email(email):
     app.config['MAIL_USERNAME'] = 'yusufnajlawal@gmail.com'
     # TODO: Password must be an environment variable
     app.config['MAIL_PASSWORD'] = "jjhkhvlnqnrizgbq"
+    
+    '''app.config['MAIL_SERVER'] = 'mail.abuadqrattendance.online'
+    app.config['MAIL_PORT'] = 465
+    app.config['MAIL_USERNAME'] = 'noreply_mainaccount@abuadqrattendance.online'
+    # TODO: Password must be an environment variable
+    app.config['MAIL_PASSWORD'] = "AP4*D23nbtrY0;"
     app.config['MAIL_USE_TLS'] = False
-    app.config['MAIL_USE_SSL'] = True
+    app.config['MAIL_USE_SSL'] = True'''
     mail = Mail(app)
     msg = Message('Password Reset Request',
-                  sender='yusufnajlawal@gmail.com',
+                  sender='_mainaccount@abuadqrattendance.online',
                   recipients=[email])
     link = generate_link(email)
     msg.body = f'''To reset your password, visit the following link:
@@ -1630,10 +1642,13 @@ def attendance_request():
             
 @app.route('/get_notifications', methods=['GET'])
 def get_notifications():
-    if session['role'] in ['staff','admin']:
-        notifications = db.execute("SELECT * from requests where state = 'posted'")
-        return jsonify(notifications)
-    else:
+    try:
+        if session['role'] in ['staff','admin']:
+            notifications = db.execute("SELECT * from requests where state = 'posted'")
+            return jsonify(notifications)
+        else:
+            return jsonify([])
+    except KeyError:
         return jsonify([])
 
 def errorhandler(e):
@@ -1649,7 +1664,7 @@ for code in default_exceptions:
 
 # Run Flask
 if __name__ == "__main__":
-    app.run(port=5000, debug=True)
+    app.run()
 
 
 # Insert into database using values from another table (SQLite) - Python 

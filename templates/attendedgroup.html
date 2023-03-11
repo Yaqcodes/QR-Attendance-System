@@ -38,11 +38,42 @@ Attended
                         View Attendance
                     </button>
                     <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
+                        {% for n in range(3,(3+times[row][2])) %}
+                        {% if n != 3 %}
+                        <div class="dropdown-divider"></div>
+                        {% endif %}
+                        <option value="{{ times[row][n] }}">{{ times[row][n] }}</option>
+                        {% endfor %}
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="dropdown">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            View Attendance
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="dropdownMenu2">
                         {% for n in range(3,((times[row][2])+3)) %}
                         {% if n != 3 %}
                         <div class="dropdown-divider"></div>
                         {% endif %}
-                        <option value="{{ times[row][n] }}">{{ times[row][n] }}  </option>
+                        <option value="{{ times[row][n] }}">{{ times[row][n] }}</option>
+                        {% endfor %}
+                    </div>
+                </div>
+            </td>
+            
+            <td>
+                <div class="dropdown">
+                    <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        Dropdown button
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        {% for n in range(3,((times[row][2])+3)) %}
+                        {% if n != 3 %}
+                        <div class="dropdown-divider"></div>
+                        {% endif %}
+                        <p value="{{ times[row][n] }}">{{ times[row][n] }}</p>
                         {% endfor %}
                     </div>
                 </div>
