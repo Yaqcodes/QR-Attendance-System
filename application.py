@@ -57,16 +57,8 @@ app.config['MAX_CONTENT_PATH'] = 15000
 Session(app)
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = '5791628bb0b13ce0c676dfde280ba245'
 bcrypt = Bcrypt(app)
-'''app.config['MAIL_SERVER'] = 'smtp.googlemail.com'
-app.config['MAIL_PORT'] = 587'''
-app.config['MAIL_SERVER'] = 'mail.abuadqrattendance.online'
-app.config['MAIL_PORT'] = 465
-app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = os.environ.get('EMAIL_USER')
-app.config['MAIL_PASSWORD'] = os.environ.get('EMAIL_PASS')
-# mail = Mail(app)
+
 
 # Configure CS50 Library to use SQLite database
 #webver db = SQL("sqlite:///abuad-qr-attendance/attendance.db")
@@ -74,7 +66,6 @@ db = SQL("sqlite:///attendance.db")
 
 
 
-#TODO: make environment variable ✅
 # This variable represents the maximum time a link can stay valid
 VALID_TIME = int(db.execute('SELECT value FROM variables WHERE name = :name', name='valid_time')[0]['value'])
 # Maximum allowable attendance marking radius, used in mark()
@@ -83,15 +74,12 @@ RADIUS = int(db.execute('SELECT value FROM variables WHERE name = :name', name='
 COOKIE_TIMEOUT = int(db.execute('SELECT value FROM variables WHERE name = :name', name='cookie_timeout')[0]['value'])
 
 # domain of website
-# domain = "yaqcodes.pythonanywhere.com"
 domain = "abuadqrattendance.online"
 
 
 @app.route("/")
 @login_required
 def index():
-    # TODO: change this to work with a users table
-    # Make sure to store the role in session
     rows = db.execute("SELECT user_id,role FROM users WHERE user_id = :user_id",
                       user_id=session["user_id"])
     session['role'] = rows[0]['role']
@@ -299,23 +287,15 @@ def generate_link(email):
     
 
 def send_reset_email(email):
-    # we need an email for the application, this works...for now
-    app.config['MAIL_SERVER']='smtp.gmail.com'
+
+    app.config['MAIL_SERVER'] = 'mail.abuadqrattendance.online'
     app.config['MAIL_PORT'] = 465
-    app.config['MAIL_USERNAME'] = 'yusufnajlawal@gmail.com'
-    # TODO: Password must be an environment variable
-    app.config['MAIL_PASSWORD'] = "jjhkhvlnqnrizgbq"
-    
-    '''app.config['MAIL_SERVER'] = 'mail.abuadqrattendance.online'
-    app.config['MAIL_PORT'] = 465
-    app.config['MAIL_USERNAME'] = 'noreply_mainaccount@abuadqrattendance.online'
-    # TODO: Password must be an environment variable
-    app.config['MAIL_PASSWORD'] = "AP4*D23nbtrY0;"
+    app.config['MAIL_USERNAME'] = 'noreply@abuadqrattendance.online'
     app.config['MAIL_USE_TLS'] = False
-    app.config['MAIL_USE_SSL'] = True'''
+    app.config['MAIL_USE_SSL'] = True
     mail = Mail(app)
     msg = Message('Password Reset Request',
-                  sender='_mainaccount@abuadqrattendance.online',
+                  sender='noreply@abuadqrattendance.online',
                   recipients=[email])
     link = generate_link(email)
     msg.body = f'''To reset your password, visit the following link:
