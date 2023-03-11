@@ -83,8 +83,7 @@ RADIUS = int(db.execute('SELECT value FROM variables WHERE name = :name', name='
 COOKIE_TIMEOUT = int(db.execute('SELECT value FROM variables WHERE name = :name', name='cookie_timeout')[0]['value'])
 
 # domain of website
-# domain = "abuadqrattendance.online"
-domain = "localhost:5000"
+domain = str(request.host_url)
 
 
 @app.route("/")
@@ -100,8 +99,7 @@ def index():
     elif rows[0]['role'] == 'admin':
         return redirect("/admin")
     else:
-        # return redirect("/login")
-        return "<p>Khalifa, Let's go</p>"
+        return redirect("/login")
         
 
 
