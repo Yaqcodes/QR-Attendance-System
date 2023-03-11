@@ -82,9 +82,6 @@ RADIUS = int(db.execute('SELECT value FROM variables WHERE name = :name', name='
 # cookie_timeout, used in mark()
 COOKIE_TIMEOUT = int(db.execute('SELECT value FROM variables WHERE name = :name', name='cookie_timeout')[0]['value'])
 
-# domain of website
-domain = str(request.host_url)
-
 
 @app.route("/")
 @login_required
@@ -1235,6 +1232,9 @@ def generate():
         return render_template("generate.html", venues=venues)
 
     else:
+        # domain of website
+        domain = str(request.host_url)
+        
         code = request.form.get("code")
         class_no = request.form.get("class")
         venue = request.form.get("venue")
