@@ -102,8 +102,7 @@ def index():
     elif rows[0]['role'] == 'admin':
         return redirect("/admin")
     else:
-        # return redirect("/login")
-        return "<p>Khalifa, Let's go</p>"
+        return redirect("/login")
         
 
 
